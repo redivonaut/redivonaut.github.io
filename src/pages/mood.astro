@@ -5,7 +5,6 @@
  * signed-out visitors see a prompt and no read is issued.
  */
 import Layout from '../layouts/Layout.astro';
-import AuthBar from '../components/AuthBar.astro';
 import DataTools from '../components/DataTools.astro';
 ---
 
@@ -21,8 +20,6 @@ import DataTools from '../components/DataTools.astro';
       </p>
     </div>
 
-    <AuthBar />
-
     <section class="surface-card accent-card p-4 space-y-3" aria-labelledby="mood-today-heading">
       <h2 id="mood-today-heading" class="text-xs font-medium ink-muted uppercase tracking-wider">
         Today
@@ -37,7 +34,7 @@ import DataTools from '../components/DataTools.astro';
       </h2>
       <p id="mood-loading" class="text-sm ink-muted">Loading moods…</p>
       <p id="mood-locked" class="hidden text-sm ink-muted">
-        Sign in above to see your moods.
+        Sign in from the header to see your moods.
       </p>
       <div id="mood-heatmap" class="hidden"></div>
       <p id="mood-status" class="hidden text-sm" role="status" aria-live="polite"></p>

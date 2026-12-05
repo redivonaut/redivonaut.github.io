@@ -1,9 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { isConfigured } from '../lib/auth.ts';
+
+const configured = isConfigured();
 ---
 
 <Layout title="404 — Not Found" description="The page you're looking for doesn't exist.">
-  <div class="max-w-2xl py-24">
+  <div class="max-w-2xl py-24" id="notfound-root">
     <h1 class="text-2xl font-semibold ink mb-2">
       Page not found
     </h1>
@@ -18,3 +21,50 @@ import Layout from '../layouts/Layout.astro';
     </a>
   </div>
 </Layout>
+
+{configured && (
+  <script>
+    import { getSupabase } from '../lib/supabase.ts';
+    import { renderMarkdown } from '../lib/markdown.ts';
+
+    // GitHub Pages serves this page for unknown paths. When Supabase owns the
+    // blog, post pages are database-only between static builds, so render the
+    // post here instead of dead-ending on a 404.
+    const match = /^\/blog\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/.exec(window.location.pathname);
+    const root = document.getElementById('notfound-root');
+    const client = getSupabase();
+    if (match && root && client) {
+      const slug = match[1] ?? '';
+      const { data, error } = await client.from('posts').select('*').eq('slug', slug).limit(1);
+      const post = !error && Array.isArray(data) && data.length > 0 && !data[0].draft
+        ? data[0]
+        : null;
+      if (post) {
+        document.title = `${post.title} · Redivonaut`;
+        root.className = 'max-w-3xl py-12';
+        root.textContent = '';
+        const article = document.createElement('article');
+        article.className = 'prose';
+        const heading = document.createElement('h1');
+        heading.className = 'text-3xl font-semibold ink mb-4';
+        heading.textContent = post.title;
+        const meta = document.createElement('div');
+        meta.className = 'flex items-center gap-2 mb-4';
+        const time = document.createElement('time');
+        time.className = 'text-xs ink-muted';
+        time.dateTime = post.pub_date;
+        time.textContent = new Date(`${post.pub_date}T00:00:00Z`).toLocaleDateString('en', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          timeZone: 'UTC',
+        });
+        meta.append(time);
+        const body = document.createElement('div');
+        body.innerHTML = renderMarkdown(post.body ?? '');
+        article.append(heading, meta, body);
+        root.append(article);
+      }
+    }
+  </script>
+)}

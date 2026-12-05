@@ -1,8 +1,9 @@
 ---
 /**
- * Owner-only blog editor, gated by the same Supabase magic-link session the
- * trackers use. Dormant (notice only) when PUBLIC_SUPABASE_* is unset; the RLS
- * owner policies in supabase/schema.sql are the real write boundary.
+ * Owner account dashboard: sign-in state plus the post editor, gated by the
+ * same Supabase magic-link session the trackers use. Dormant (notice only)
+ * when PUBLIC_SUPABASE_* is unset; the RLS owner policies in
+ * supabase/schema.sql are the real write boundary.
  */
 import Layout from '../layouts/Layout.astro';
 import AuthBar from '../components/AuthBar.astro';
@@ -11,19 +12,23 @@ import { isConfigured } from '../lib/auth.ts';
 const configured = isConfigured();
 ---
 
-<Layout title="Admin" description="Blog post editor.">
+<Layout title="Account" description="Sign-in and post management.">
   <div class="max-w-3xl space-y-6">
     <div class="flex items-baseline justify-between">
-      <h1 class="text-3xl font-semibold ink">Blog admin</h1>
+      <h1 class="text-3xl font-semibold ink">Account</h1>
       <a href="/blog" class="text-sm ink-soft hover:ink transition-colors">View blog</a>
     </div>
 
     {configured ? (
       <>
-        <AuthBar />
+        <section aria-label="Sign-in">
+          <h2 class="text-xs font-medium ink-muted uppercase tracking-wider mb-2">Sign-in</h2>
+          <AuthBar />
+        </section>
         <p id="admin-gate" class="text-sm ink-soft hidden"></p>
 
         <section id="admin-editor" class="hidden surface-card p-5 space-y-4">
+          <h2 class="text-xs font-medium ink-muted uppercase tracking-wider">Posts</h2>
           <form id="post-form" class="space-y-4">
             <div class="grid gap-4 sm:grid-cols-2">
               <div>
@@ -73,7 +78,7 @@ const configured = isConfigured();
         </section>
 
         <section id="admin-list" class="hidden space-y-2">
-          <h2 class="text-xs font-medium ink-muted uppercase tracking-wider">Posts</h2>
+          <h2 class="text-xs font-medium ink-muted uppercase tracking-wider">Saved posts</h2>
           <ul id="admin-posts" class="space-y-2"></ul>
         </section>
 
@@ -93,6 +98,7 @@ const configured = isConfigured();
 <script>
   import { getSession, onAuthStateChange } from '../lib/auth.ts';
   import { getSupabase } from '../lib/supabase.ts';
+  import { renderMarkdown } from '../lib/markdown.ts';
   import type { Session } from '@supabase/supabase-js';
 
   // Mirrors the owner policy in supabase/schema.sql; change both together.
@@ -124,45 +130,11 @@ const configured = isConfigured();
     message.classList.add(tone === 'ok' ? 'success-text' : 'danger-text');
   }
 
-  /** Escape first, then apply a small markdown subset: preview-only, never a source of markup. */
-  function escapeHtml(value: string): string {
-    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  function inlineMarkdown(value: string): string {
-    return value
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
-      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
-      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noopener noreferrer">$1</a>');
-  }
-
+  // Shared client-side renderer (escape-first markdown subset); the same one
+  // the live blog and the 404 post shim use, so previews match what ships.
   function renderPreview(source: string): void {
     if (!preview) return;
-    const html = escapeHtml(source)
-      .split(/\n{2,}/)
-      .map((block) => {
-        if (block.startsWith('```')) {
-          const code = block.replace(/^```[^\n]*\n?/, '').replace(/\n?```$/, '');
-          return `<pre><code>${code}</code></pre>`;
-        }
-        const heading = /^(#{1,4}) (.*)$/.exec(block);
-        if (heading) {
-          const level = heading[1]?.length ?? 1;
-          return `<h${level}>${inlineMarkdown(heading[2] ?? '')}</h${level}>`;
-        }
-        if (/^[-*] /m.test(block)) {
-          const items = block
-            .split('\n')
-            .filter((line) => /^[-*] /.test(line))
-            .map((line) => `<li>${inlineMarkdown(line.replace(/^[-*] /, ''))}</li>`)
-            .join('');
-          return `<ul>${items}</ul>`;
-        }
-        return `<p>${inlineMarkdown(block.replace(/\n/g, '<br>'))}</p>`;
-      })
-      .join('');
-    preview.innerHTML = html;
+    preview.innerHTML = renderMarkdown(source);
   }
 
   interface PostRow {
@@ -297,7 +269,12 @@ const configured = isConfigured();
         showMessage(error.message, 'error');
         return;
       }
-      showMessage(`Saved /${slug}. Published posts go live on the next deploy.`, 'ok');
+      showMessage(
+        row.draft
+          ? `Saved /${slug} as a draft; uncheck Draft and save to publish.`
+          : `Saved /${slug}; it is live on the blog now.`,
+        'ok'
+      );
       void loadPosts();
     });
 

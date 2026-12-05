@@ -1,40 +1,106 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import { isConfigured } from '../lib/auth.ts';
 
-// Drafts are previewable while authoring locally, never published: the dev
-// server includes them (badged), the production build filters them out.
-const includeDrafts = import.meta.env.DEV;
-const posts = (await getCollection('blog', ({ data }) => includeDrafts || !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+// Two source-of-truth modes. Unconfigured (local dev, CI): markdown files in
+// src/content/blog rendered at build time, drafts previewable in dev only.
+// Once Supabase is configured the posts table owns the blog and the list
+// renders client-side, so publishing from /admin goes live with no rebuild.
+const configured = isConfigured();
+const includeDrafts = import.meta.env.DEV && !configured;
+const posts = configured
+  ? []
+  : (await getCollection('blog', ({ data }) => includeDrafts || !data.draft)).sort(
+      (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+    );
 ---
 
 <Layout title="Blog" description="Notes on software, productivity, and habit tracking.">
   <div class="max-w-3xl">
     <h1 class="text-3xl font-semibold ink mb-6">Blog</h1>
 
-    <ul class="space-y-4">
-      {posts.map((post) => (
-        <li class="py-4 border-b border-[var(--hairline)] last:border-0">
-          <a href={`/blog/${post.id}`} class="group block">
-            <h2 class="text-base font-medium ink group-hover:accent-text transition-colors">
-              {post.data.title}
-              {includeDrafts && post.data.draft && (
-                <span class="ml-2 inline-block rounded border border-[var(--hairline)] px-1.5 py-0.5 align-middle text-[10px] font-normal uppercase tracking-wider ink-muted">
-                  Draft
-                </span>
-              )}
-            </h2>
-            <p class="mt-1 text-sm ink-soft">{post.data.description}</p>
-            <time class="mt-2 block text-xs ink-muted" datetime={post.data.pubDate.toISOString()}>
-              {/* pubDate is a calendar day (UTC-midnight from YAML): render it in UTC so the
-                  dev preview and the static build agree regardless of viewer timezone. */}
-              {post.data.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
-            </time>
-          </a>
-        </li>
-      ))}
-    </ul>
+    {configured ? (
+      <div>
+        <p id="blog-live-status" class="text-sm ink-muted">Loading posts…</p>
+        <ul id="blog-live-list" class="space-y-4"></ul>
+      </div>
+    ) : (
+      <ul class="space-y-4">
+        {posts.map((post) => (
+          <li class="py-4 border-b border-[var(--hairline)] last:border-0">
+            <a href={`/blog/${post.id}`} class="group block">
+              <h2 class="text-base font-medium ink group-hover:accent-text transition-colors">
+                {post.data.title}
+                {includeDrafts && post.data.draft && (
+                  <span class="ml-2 inline-block rounded border border-[var(--hairline)] px-1.5 py-0.5 align-middle text-[10px] font-normal uppercase tracking-wider ink-muted">
+                    Draft
+                  </span>
+                )}
+              </h2>
+              <p class="mt-1 text-sm ink-soft">{post.data.description}</p>
+              <time class="mt-2 block text-xs ink-muted" datetime={post.data.pubDate.toISOString()}>
+                {/* pubDate is a calendar day (UTC-midnight from YAML): render it in UTC so the
+                    dev preview and the static build agree regardless of viewer timezone. */}
+                {post.data.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+              </time>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </div>
 </Layout>
+
+{configured && (
+  <script>
+    import { getSupabase } from '../lib/supabase.ts';
+
+    const status = document.getElementById('blog-live-status');
+    const list = document.getElementById('blog-live-list');
+    const client = getSupabase();
+    if (status && list && client) {
+      const formatDate = (value: string): string =>
+        new Date(`${value}T00:00:00Z`).toLocaleDateString('en', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          timeZone: 'UTC',
+        });
+
+      const { data, error } = await client
+        .from('posts')
+        .select('slug,title,description,pub_date')
+        .eq('draft', false)
+        .order('pub_date', { ascending: false });
+
+      if (error) {
+        status.textContent = 'Could not load posts.';
+      } else if (!data || data.length === 0) {
+        status.textContent = 'No posts yet.';
+      } else {
+        status.textContent = '';
+        for (const row of data) {
+          const item = document.createElement('li');
+          item.className = 'py-4 border-b border-[var(--hairline)] last:border-0';
+          const link = document.createElement('a');
+          link.href = `/blog/${row.slug}`;
+          link.className = 'group block';
+          const heading = document.createElement('h2');
+          heading.className = 'text-base font-medium ink group-hover:accent-text transition-colors';
+          heading.textContent = row.title;
+          const summary = document.createElement('p');
+          summary.className = 'mt-1 text-sm ink-soft';
+          summary.textContent = row.description;
+          const time = document.createElement('time');
+          time.className = 'mt-2 block text-xs ink-muted';
+          time.dateTime = row.pub_date;
+          time.textContent = formatDate(row.pub_date);
+          link.append(heading, summary, time);
+          item.append(link);
+          list.append(item);
+        }
+      }
+    }
+  </script>
+)}

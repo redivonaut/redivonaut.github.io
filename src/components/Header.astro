@@ -24,10 +24,17 @@ export interface Props {}
           <a href="/blog" class="ink-soft hover:ink transition-colors">
             Blog
           </a>
-          <a href="/admin" class="ink-soft hover:ink transition-colors">
-            Admin
-          </a>
         </nav>
+
+        <!-- Account surface: hidden until the client script confirms Supabase
+             is configured, then shows Sign in (or Account when signed in). -->
+        <a
+          id="account-link"
+          href="/admin"
+          class="neu-button-quiet hidden px-2.5 py-1.5 text-sm"
+        >
+          Sign in
+        </a>
 
         <div class="h-4 w-px bg-[var(--hairline)] hidden md:block" />
 
@@ -74,15 +81,15 @@ export interface Props {}
         <a href="/blog" class="neu-button-quiet px-2 py-1.5">
           Blog
         </a>
-        <a href="/admin" class="neu-button-quiet px-2 py-1.5">
-          Admin
-        </a>
       </nav>
     </div>
   </div>
 </header>
 
 <script>
+  import { getSession, isConfigured, onAuthStateChange } from '../lib/auth.ts';
+  import type { Session } from '@supabase/supabase-js';
+
   const toggle = document.getElementById('theme-toggle');
   const moonIcon = document.getElementById('theme-icon-moon');
   const sunIcon = document.getElementById('theme-icon-sun');
@@ -109,6 +116,18 @@ export interface Props {}
   });
 
   updateIcon();
+
+  // Account button: stays hidden in local mode (no Supabase env), otherwise
+  // tracks the session so the label matches what the dashboard will show.
+  const accountLink = document.getElementById('account-link') as HTMLAnchorElement | null;
+  if (accountLink && isConfigured()) {
+    const renderAccount = (session: Session | null): void => {
+      accountLink.textContent = session ? 'Account' : 'Sign in';
+    };
+    accountLink.classList.remove('hidden');
+    getSession().then(renderAccount).catch(() => renderAccount(null));
+    onAuthStateChange(renderAccount);
+  }
 
   const menuToggle = document.getElementById('mobile-menu-toggle');
   const mobileMenu = document.getElementById('mobile-menu');

@@ -1,10 +1,14 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import { isConfigured } from '../../lib/auth.ts';
 
 export async function getStaticPaths() {
-  // Drafts get static pages in dev so authors can preview them; the
-  // production build only emits non-draft posts.
+  // Configured builds serve post pages from the database at runtime (the 404
+  // shim renders database-only slugs), so they emit no static paths.
+  // Unconfigured builds keep the markdown workflow: drafts get static pages in
+  // dev so authors can preview them; production emits non-drafts only.
+  if (isConfigured()) return [];
   const includeDrafts = import.meta.env.DEV;
   const posts = await getCollection('blog', ({ data }) => includeDrafts || !data.draft);
 

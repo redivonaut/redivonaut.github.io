@@ -21,8 +21,8 @@ describes the site for humans; this file describes how changes get made here.
 | Browser-only rendering | `src/lib/heatmap.ts`, `src/lib/color-picker.ts`, `src/lib/auth.ts` |
 | Backup/restore | `src/lib/data-transfer.ts`, `src/components/DataTools.astro` (both tracker pages) |
 | Presentation | `src/components/`, `src/layouts/`, `src/styles/global.css` |
-| Content | `src/content/blog/*.md`, typed by `src/content.config.ts`; scaffold drafts with `npm run new-post` (drafts preview at `/blog` in dev only) |
-| Blog admin + sync | `src/pages/admin.astro` (owner-gated editor), `scripts/sync-posts.ts` (deploy-time DB → markdown), `posts` table + policies in `supabase/schema.sql` |
+| Content | `src/content/blog/*.md`, typed by `src/content.config.ts`; scaffold drafts with `npm run new-post` (drafts preview at `/blog` in dev when Supabase is unconfigured) |
+| Account + runtime blog | `src/pages/admin.astro` (account dashboard), `src/pages/404.astro` (runtime post shim), `src/lib/markdown.ts` (escape-first client renderer), `posts` table + policies in `supabase/schema.sql` |
 | Tests | `scripts/verify-*.ts` (plain Node, no test framework) |
 | Automation | `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `.github/pull_request_template.md` |
 | Supabase runbook | `docs/supabase-setup.md` |
@@ -54,6 +54,11 @@ describes the site for humans; this file describes how changes get made here.
   UI hiding is defense in depth. Never commit keys, and never set
   `PUBLIC_SUPABASE_*` in a build until the schema has been applied — an
   unconfigured site falls back cleanly, a configured site with no tables does not.
+- **The blog's source switches with configuration.** Unconfigured: markdown in
+  `src/content/blog`, rendered at build time. Configured: the `posts` table, read
+  client-side (index list plus the 404 shim for database-only slugs), so publishing
+  needs no rebuild; the markdown files are ignored in configured builds. Keep
+  `src/lib/markdown.ts` escape-first — it renders author-supplied bodies.
 - **Stay scoped.** Prefer the smallest coherent change, no unrelated churn.
   Deferred work stays deferred unless the user asks for it.
 
@@ -89,7 +94,6 @@ npm run verify:fixtures     # all fixtures (run after a build)
 npm run check               # astro check / TypeScript only
 npm run build               # static build only
 npm run new-post -- "Title" ["description"]  # scaffold a draft post in src/content/blog
-node --experimental-strip-types scripts/sync-posts.ts  # deploy-time post sync (no-op without env)
 ```
 
 Individual fixtures (useful when narrowing a failure):
@@ -100,7 +104,7 @@ node --experimental-strip-types scripts/verify-store.ts     # habit + mood store
 node --experimental-strip-types scripts/verify-contrast.ts  # WCAG contrast of tokens
 node --experimental-strip-types scripts/verify-data-transfer.ts # JSON backup round-trip
 node --experimental-strip-types scripts/verify-new-post.ts  # post scaffold fixtures
-node --experimental-strip-types scripts/verify-sync-posts.ts # post sync fixtures
+node --experimental-strip-types scripts/verify-markdown.ts # client markdown renderer fixtures
 node --experimental-strip-types scripts/verify-build.ts     # built pages and internal links
 ```
 

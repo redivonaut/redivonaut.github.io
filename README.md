@@ -7,7 +7,8 @@ Redivonaut is a personal site with a habit tracker that actually works offline. 
 - `/` — short intro, what I'm building, a "now" note, and links to the projects below.
 - `/habits` — add, edit, and delete habits; one 52-week heatmap per habit; click any day to toggle it, or use the arrow keys once a cell has focus; current and longest streak per habit. An optional **weekly goal** (positive integer, set in Edit) shows `X/Y this week` — completions in the rolling 7 days ending today — and is absent when unset; localStorage-only, not a Supabase field.
 - `/mood` — one of five ordered moods per local day, over the same 52-week heatmap. Pick today or click any past day; clearing a day removes the entry. An optional plain-text **note** can be added per day from the picker ("Save note"), persists across picker reopens, shows in the today summary and heatmap hover label, and survives backup/restore.
-- Blog — `/blog` lists published posts: markdown files in `src/content/blog/` in local mode (`draft: true` hides a post), or `posts` rows synced to markdown at deploy time in Supabase mode (see [Blog admin](#blog-admin-supabase-mode)).
+- Blog — `/blog` lists published posts: markdown files in `src/content/blog/` in local mode (`draft: true` hides a post); in Supabase mode the `posts` table is the source and the list renders live, so saving in the account dashboard publishes instantly (see [Account dashboard](#account-dashboard-supabase-mode)).
+- Account — a header button shows Sign in / Account and opens `/admin`, the owner dashboard: magic-link sign-in plus the post editor, gated by the same Supabase session as the trackers.
 - Both tracker pages have export/import controls for a JSON backup of the local data.
 
 Data lives in `localStorage` by default. No account, no network, no backend.
@@ -44,15 +45,19 @@ locally: `npm run dev` lists them on `/blog` with a Draft badge. To publish, set
 work the same way: change the file, preview, commit. Add `updatedDate: YYYY-MM-DD`
 to show an "Updated" line on a post you revise.
 
-## Blog admin (Supabase mode)
+## Account dashboard (Supabase mode)
 
 When both `PUBLIC_SUPABASE_*` are present at build time and the schema is applied,
-`/admin` becomes a post editor behind the same magic-link sign-in as the trackers,
-and the live blog reads from the `posts` table: `deploy.yml` runs
-`scripts/sync-posts.ts` to rewrite `src/content/blog/*.md` from the database before
-the build. Edits go live on the next deploy — trigger it with **Actions → Deploy to
-GitHub Pages → Run workflow**. Drafts preview inside `/admin` and stay hidden from
-the blog until you uncheck Draft. Without the env vars the page reports itself
+the header shows a **Sign in** button (becoming **Account** once signed in) that
+opens `/admin`: the owner dashboard with the magic-link sign-in card and the post
+editor, behind the same Supabase session as the trackers (owner address only; RLS
+refuses everyone else).
+
+The `posts` table is the blog's source in this mode, read live in the browser:
+**saving a published post puts it on the blog immediately — no deploy, no GitHub
+Actions.** Post URLs for database-only slugs are rendered by the 404 page's client
+shim, which fetches the post by slug. Drafts preview inside the editor and stay
+hidden until you uncheck Draft. Without the env vars the dashboard reports itself
 disabled and the file-based workflow above is the source of truth. Full runbook,
 including migrating the git-tracked posts: [docs/supabase-setup.md](docs/supabase-setup.md).
 
@@ -73,6 +78,7 @@ node --experimental-strip-types scripts/verify-store.ts     # habit + mood store
 node --experimental-strip-types scripts/verify-contrast.ts  # WCAG contrast on the design tokens
 node --experimental-strip-types scripts/verify-data-transfer.ts # JSON backup fixtures
 node --experimental-strip-types scripts/verify-new-post.ts  # post scaffold fixtures
+node --experimental-strip-types scripts/verify-markdown.ts  # client markdown renderer fixtures
 node --experimental-strip-types scripts/verify-build.ts     # built pages and internal links
 ```
 
@@ -102,7 +108,7 @@ smoke-test UI changes, and hand off without committing unless asked.
 | `src/lib/data-transfer.ts` | JSON backup/restore of the three localStorage keys. Node-testable via injected storage. |
 | `src/components/` | `HabitList`, `HabitForm`, `AuthBar`, `DataTools`, `Header`, `Footer` — rendering and event wiring only. |
 | `src/styles/global.css` | Design tokens for both themes, neumorphic component classes, heatmap grid. The one place depth and colour live. |
-| `supabase/schema.sql` | Tables, RLS, owner-email policy for habits, completions, and moods. Not applied by any build. |
+| `supabase/schema.sql` | Tables, RLS, owner-email policy for habits, completions, moods, and posts. Not applied by any build. |
 | `docs/supabase-setup.md` | Manual Supabase setup, verification, and rollback. |
 
 ## Deploy

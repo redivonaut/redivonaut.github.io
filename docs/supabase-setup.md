@@ -52,35 +52,42 @@ For local development, copy `.env.example` to `.env` and fill in the same two ke
 The anon key is meant to ship in client-side JavaScript; it is not a secret in the
 usual sense. The RLS policies, not the key, are the boundary.
 
-## 5. Blog admin and post sync
+## 5. Blog: account dashboard and live publishing
 
-With the schema applied and the secrets set, `/admin` becomes a post editor behind
-the same magic-link sign-in as the trackers (owner address only; RLS refuses anyone
-else). Published rows in `posts` are the source of truth for the live blog:
-`deploy.yml` runs `scripts/sync-posts.ts` before `astro build`, which rewrites
-`src/content/blog/*.md` from the database. Consequences worth knowing:
+With the schema applied and the secrets set, the header shows a **Sign in** button
+(that becomes **Account** once signed in) opening `/admin`: the owner dashboard
+with the magic-link sign-in card and the post editor (owner address only; RLS
+refuses anyone else).
 
-- **Edits go live on the next deploy.** After saving in `/admin`, trigger
-  **Actions → Deploy to GitHub Pages → Run workflow** (`workflow_dispatch`) to
-  redeploy immediately, or wait for the next push to master.
-- **Drafts are invisible to the sync** (anon cannot read them). Preview a draft in
-  the `/admin` editor itself; it renders on deploy only once you uncheck Draft.
-- **Migrating the git-tracked posts:** create a row per post in `/admin` (same
-  slug, title, description, date, body), then delete the markdown file in a commit
-  if you want git to stop carrying it. Until you do, the synced row overwrites the
-  file with the same slug at deploy time.
-- **Deleting a row does not delete a git-tracked file** for that slug; remove the
-  file in a commit as well.
-- Without the env vars (local dev, CI verify) the sync is a no-op and the
-  git-tracked markdown remains the source of truth.
+The `posts` table is the blog's source in configured mode, and the blog reads it
+**live in the browser**: saving a published post puts it on `/blog` immediately —
+no deploy, no GitHub Actions. Post URLs for database-only slugs are rendered by
+the 404 page's client shim (GitHub Pages serves `404.html` for unknown paths),
+which fetches the post by slug.
+
+- **Drafts** are invisible to anon reads. Preview them in the editor; uncheck
+  Draft and save to publish.
+- **The markdown files are ignored in configured builds.** They remain the source
+  of truth for local dev and CI, so keep them in the repo, or delete them once
+  you no longer need local mode.
+- **Deleting a row removes the post** from configured-mode blog and index; its
+  URL falls back to a plain 404.
+
+### One-time migration of the original three posts
+
+The first posts were written as markdown. Run `supabase/migrate-blog-posts.sql`
+in the SQL editor once to bring them into `posts`; it is safe to re-run and
+skips slugs that already exist.
 
 ## 6. Verify
 
 1. With no session, `/habits` and `/mood` should show the sign-in prompt and no
    queries should appear in the Supabase logs.
 2. Sign in with the magic link. Create a habit, toggle a day, and set a mood.
-3. Check that the three tables contain the rows and that a different signed-in
+3. Check that the four tables contain the rows and that a different signed-in
    account sees none of them.
+4. Sign in from the header button, save a published test post in `/admin`, and
+   confirm it appears on `/blog` without any deploy; then delete the row.
 
 Common symptoms:
 
