@@ -3,7 +3,10 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  // Drafts get static pages in dev so authors can preview them; the
+  // production build only emits non-draft posts.
+  const includeDrafts = import.meta.env.DEV;
+  const posts = await getCollection('blog', ({ data }) => includeDrafts || !data.draft);
 
   return posts.map((post) => ({
     params: { slug: post.id },
@@ -17,9 +20,21 @@ const { Content } = await render(post);
 
 <Layout title={post.data.title} description={post.data.description} type="article">
   <article class="max-w-3xl prose">
-    <time class="block text-xs ink-muted mb-4" datetime={post.data.pubDate.toISOString()}>
-      {post.data.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' })}
-    </time>
+    <div class="flex items-center gap-2 mb-4">
+      <time class="text-xs ink-muted" datetime={post.data.pubDate.toISOString()}>
+        {post.data.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+      </time>
+      {post.data.updatedDate && (
+        <time class="text-xs ink-muted" datetime={post.data.updatedDate.toISOString()}>
+          · Updated {post.data.updatedDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+        </time>
+      )}
+      {post.data.draft && (
+        <span class="rounded border border-[var(--hairline)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider ink-muted">
+          Draft
+        </span>
+      )}
+    </div>
     <Content />
   </article>
 </Layout>

@@ -27,6 +27,23 @@ npm run dev        # http://localhost:4321
 
 The dev server can run detached: `astro dev --background`, then `astro dev status`, `astro dev logs`, `astro dev stop`.
 
+## Writing and publishing posts
+
+Posts are markdown files in `src/content/blog/`, typed by `src/content.config.ts`:
+`title`, `description`, and `pubDate` are required; `tags`, `updatedDate`, and
+`draft` are optional. To start one:
+
+```bash
+npm run new-post -- "Post title" "Optional description"
+```
+
+This scaffolds `src/content/blog/<slug>.md` with valid, YAML-safe frontmatter and
+`draft: true`. Drafts never appear on the published site, but they are previewable
+locally: `npm run dev` lists them on `/blog` with a Draft badge. To publish, set
+`draft: false`, then commit and push — CI deploys `master` to GitHub Pages. Edits
+work the same way: change the file, preview, commit. Add `updatedDate: YYYY-MM-DD`
+to show an "Updated" line on a post you revise.
+
 ## Checks
 
 ```bash
@@ -38,11 +55,12 @@ The individual commands remain available when narrowing down a failure:
 ```bash
 npm run build
 npm run check                                             # astro check / TypeScript
-npm run verify:fixtures                                   # all four fixture scripts
+npm run verify:fixtures                                   # all fixture scripts
 node --experimental-strip-types scripts/verify-habits.ts    # streak, heatmap, local-date fixtures
 node --experimental-strip-types scripts/verify-store.ts     # habit + mood store fixtures
 node --experimental-strip-types scripts/verify-contrast.ts  # WCAG contrast on the design tokens
 node --experimental-strip-types scripts/verify-data-transfer.ts # JSON backup fixtures
+node --experimental-strip-types scripts/verify-new-post.ts  # post scaffold fixtures
 node --experimental-strip-types scripts/verify-build.ts     # built pages and internal links
 ```
 

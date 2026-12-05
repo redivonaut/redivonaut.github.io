@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "verify:fixtures": "node --experimental-strip-types scripts/verify-habits.ts && node --experimental-strip-types scripts/verify-store.ts && node --experimental-strip-types scripts/verify-contrast.ts && node --experimental-strip-types scripts/verify-data-transfer.ts && node --experimental-strip-types scripts/verify-build.ts",
+    "new-post": "node --experimental-strip-types scripts/new-post.ts",
+    "verify:fixtures": "node --experimental-strip-types scripts/verify-habits.ts && node --experimental-strip-types scripts/verify-store.ts && node --experimental-strip-types scripts/verify-contrast.ts && node --experimental-strip-types scripts/verify-data-transfer.ts && node --experimental-strip-types scripts/verify-new-post.ts && node --experimental-strip-types scripts/verify-build.ts",
     "verify": "npm run check && npm run build && npm run verify:fixtures"
   },
   "dependencies": {
