@@ -59,7 +59,7 @@ export function scaffoldPost(opts: {
 
 function main(argv: string[]): void {
   const [title, description] = argv.slice(2);
-  if (!title) {
+  if (!title?.trim()) {
     console.error('Usage: node --experimental-strip-types scripts/new-post.ts "Title" ["description"]');
     process.exit(1);
   }
