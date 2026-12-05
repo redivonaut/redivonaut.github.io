@@ -2,7 +2,10 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+// Drafts are previewable while authoring locally, never published: the dev
+// server includes them (badged), the production build filters them out.
+const includeDrafts = import.meta.env.DEV;
+const posts = (await getCollection('blog', ({ data }) => includeDrafts || !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 ---
@@ -17,10 +20,17 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
           <a href={`/blog/${post.id}`} class="group block">
             <h2 class="text-base font-medium ink group-hover:accent-text transition-colors">
               {post.data.title}
+              {includeDrafts && post.data.draft && (
+                <span class="ml-2 inline-block rounded border border-[var(--hairline)] px-1.5 py-0.5 align-middle text-[10px] font-normal uppercase tracking-wider ink-muted">
+                  Draft
+                </span>
+              )}
             </h2>
             <p class="mt-1 text-sm ink-soft">{post.data.description}</p>
             <time class="mt-2 block text-xs ink-muted" datetime={post.data.pubDate.toISOString()}>
-              {post.data.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' })}
+              {/* pubDate is a calendar day (UTC-midnight from YAML): render it in UTC so the
+                  dev preview and the static build agree regardless of viewer timezone. */}
+              {post.data.pubDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
             </time>
           </a>
         </li>

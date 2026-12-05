@@ -21,7 +21,8 @@ describes the site for humans; this file describes how changes get made here.
 | Browser-only rendering | `src/lib/heatmap.ts`, `src/lib/color-picker.ts`, `src/lib/auth.ts` |
 | Backup/restore | `src/lib/data-transfer.ts`, `src/components/DataTools.astro` (both tracker pages) |
 | Presentation | `src/components/`, `src/layouts/`, `src/styles/global.css` |
-| Content | `src/content/blog/*.md`, typed by `src/content.config.ts` |
+| Content | `src/content/blog/*.md`, typed by `src/content.config.ts`; scaffold drafts with `npm run new-post` (drafts preview at `/blog` in dev only) |
+| Blog admin + sync | `src/pages/admin.astro` (owner-gated editor), `scripts/sync-posts.ts` (deploy-time DB → markdown), `posts` table + policies in `supabase/schema.sql` |
 | Tests | `scripts/verify-*.ts` (plain Node, no test framework) |
 | Automation | `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `.github/pull_request_template.md` |
 | Supabase runbook | `docs/supabase-setup.md` |
@@ -87,6 +88,8 @@ npm run verify              # typecheck + build + all fixtures (same as CI)
 npm run verify:fixtures     # all fixtures (run after a build)
 npm run check               # astro check / TypeScript only
 npm run build               # static build only
+npm run new-post -- "Title" ["description"]  # scaffold a draft post in src/content/blog
+node --experimental-strip-types scripts/sync-posts.ts  # deploy-time post sync (no-op without env)
 ```
 
 Individual fixtures (useful when narrowing a failure):
@@ -96,6 +99,8 @@ node --experimental-strip-types scripts/verify-habits.ts    # dates, streaks, he
 node --experimental-strip-types scripts/verify-store.ts     # habit + mood stores
 node --experimental-strip-types scripts/verify-contrast.ts  # WCAG contrast of tokens
 node --experimental-strip-types scripts/verify-data-transfer.ts # JSON backup round-trip
+node --experimental-strip-types scripts/verify-new-post.ts  # post scaffold fixtures
+node --experimental-strip-types scripts/verify-sync-posts.ts # post sync fixtures
 node --experimental-strip-types scripts/verify-build.ts     # built pages and internal links
 ```
 

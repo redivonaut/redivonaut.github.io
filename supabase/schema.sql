@@ -87,8 +87,10 @@ alter table public.moods enable row level security;
 -- well as writes, so there is no separate read policy. The email claim check
 -- keeps any other signed-in account out; `to authenticated` keeps anon out.
 --
--- The `drop policy if exists` lines also remove the earlier public-read
--- policies from databases that still carry them.
+-- The `drop policy if exists` lines remove the earlier public-read and
+-- owner-write policies from databases that still carry them, plus the current
+-- owner policies themselves, so re-running this file is always safe
+-- (create policy has no if not exists form).
 --
 drop policy if exists "habits are publicly readable" on public.habits;
 drop policy if exists "completions are publicly readable" on public.completions;
@@ -96,6 +98,9 @@ drop policy if exists "owner writes habits" on public.habits;
 drop policy if exists "owner writes completions" on public.completions;
 drop policy if exists "moods are publicly readable" on public.moods;
 drop policy if exists "owner writes moods" on public.moods;
+drop policy if exists "owner reads and writes habits" on public.habits;
+drop policy if exists "owner reads and writes completions" on public.completions;
+drop policy if exists "owner reads and writes moods" on public.moods;
 --
 --
 create policy "owner reads and writes habits"
@@ -114,6 +119,49 @@ create policy "owner reads and writes completions"
 --
 create policy "owner reads and writes moods"
   on public.moods for all
+  to authenticated
+  using ((auth.jwt() ->> 'email') = 'redivonaut@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'redivonaut@gmail.com');
+--
+-- ----------------------------------------------------------------------------
+-- Blog posts (admin-authored; synced to markdown at deploy time)
+-- ----------------------------------------------------------------------------
+--
+-- Unlike habits and moods, published posts are public: the blog is a public
+-- page, so anon may SELECT rows where draft is false. Drafts stay owner-only
+-- and every write is owner-only, mirroring the policies above. The deploy
+-- workflow syncs published rows into src/content/blog before astro build.
+--
+create table if not exists public.posts (
+  id           uuid primary key default gen_random_uuid(),
+  slug         text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  title        text not null check (char_length(btrim(title)) between 1 and 200),
+  description  text not null check (char_length(btrim(description)) between 1 and 300),
+  body         text not null default '',
+  pub_date     date not null,
+  updated_date date,
+  tags         text[] not null default '{}',
+  draft        boolean not null default true,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+--
+grant select, insert, update, delete on public.posts to authenticated;
+revoke all on public.posts from anon;
+grant select on public.posts to anon;
+--
+alter table public.posts enable row level security;
+--
+drop policy if exists "published posts are publicly readable" on public.posts;
+drop policy if exists "owner reads and writes posts" on public.posts;
+--
+create policy "published posts are publicly readable"
+  on public.posts for select
+  to anon
+  using (not draft);
+--
+create policy "owner reads and writes posts"
+  on public.posts for all
   to authenticated
   using ((auth.jwt() ->> 'email') = 'redivonaut@gmail.com')
   with check ((auth.jwt() ->> 'email') = 'redivonaut@gmail.com');

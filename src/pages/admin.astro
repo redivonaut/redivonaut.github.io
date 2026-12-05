@@ -1,0 +1,307 @@
+---
+/**
+ * Owner-only blog editor, gated by the same Supabase magic-link session the
+ * trackers use. Dormant (notice only) when PUBLIC_SUPABASE_* is unset; the RLS
+ * owner policies in supabase/schema.sql are the real write boundary.
+ */
+import Layout from '../layouts/Layout.astro';
+import AuthBar from '../components/AuthBar.astro';
+import { isConfigured } from '../lib/auth.ts';
+
+const configured = isConfigured();
+---
+
+<Layout title="Admin" description="Blog post editor.">
+  <div class="max-w-3xl space-y-6">
+    <div class="flex items-baseline justify-between">
+      <h1 class="text-3xl font-semibold ink">Blog admin</h1>
+      <a href="/blog" class="text-sm ink-soft hover:ink transition-colors">View blog</a>
+    </div>
+
+    {configured ? (
+      <>
+        <AuthBar />
+        <p id="admin-gate" class="text-sm ink-soft hidden"></p>
+
+        <section id="admin-editor" class="hidden surface-card p-5 space-y-4">
+          <form id="post-form" class="space-y-4">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="post-slug" class="block text-xs font-medium ink-muted mb-1.5 uppercase tracking-wider">Slug</label>
+                <input type="text" id="post-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" class="neu-input w-full px-3 py-2 text-sm outline-none" placeholder="my-post-slug" />
+              </div>
+              <div>
+                <label for="post-title" class="block text-xs font-medium ink-muted mb-1.5 uppercase tracking-wider">Title</label>
+                <input type="text" id="post-title" required class="neu-input w-full px-3 py-2 text-sm outline-none" />
+              </div>
+            </div>
+            <div>
+              <label for="post-description" class="block text-xs font-medium ink-muted mb-1.5 uppercase tracking-wider">Description</label>
+              <input type="text" id="post-description" required class="neu-input w-full px-3 py-2 text-sm outline-none" />
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label for="post-pub" class="block text-xs font-medium ink-muted mb-1.5 uppercase tracking-wider">Published</label>
+                <input type="date" id="post-pub" required class="neu-input w-full px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="post-updated" class="block text-xs font-medium ink-muted mb-1.5 uppercase tracking-wider">Updated (opt.)</label>
+                <input type="date" id="post-updated" class="neu-input w-full px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label for="post-tags" class="block text-xs font-medium ink-muted mb-1.5 uppercase tracking-wider">Tags (comma-sep.)</label>
+                <input type="text" id="post-tags" class="neu-input w-full px-3 py-2 text-sm outline-none" placeholder="blog, habits" />
+              </div>
+            </div>
+            <div>
+              <label for="post-body" class="block text-xs font-medium ink-muted mb-1.5 uppercase tracking-wider">Body (markdown)</label>
+              <textarea id="post-body" rows="12" class="neu-input w-full px-3 py-2 text-sm outline-none font-mono"></textarea>
+            </div>
+            <label class="flex items-center gap-2 text-sm ink-soft">
+              <input type="checkbox" id="post-draft" checked class="accent-current" />
+              Draft (hidden from the blog until you uncheck this and save)
+            </label>
+            <div class="flex items-center gap-3">
+              <button type="submit" id="post-save" class="neu-button px-4 py-2 text-sm font-medium">Save post</button>
+              <button type="button" id="post-new" class="neu-button-quiet px-4 py-2 text-sm">New post</button>
+            </div>
+          </form>
+          <div>
+            <h2 class="text-xs font-medium ink-muted uppercase tracking-wider mb-2">Preview</h2>
+            <div id="admin-preview" class="prose text-sm"></div>
+          </div>
+        </section>
+
+        <section id="admin-list" class="hidden space-y-2">
+          <h2 class="text-xs font-medium ink-muted uppercase tracking-wider">Posts</h2>
+          <ul id="admin-posts" class="space-y-2"></ul>
+        </section>
+
+        <p id="admin-message" class="hidden text-sm"></p>
+      </>
+    ) : (
+      <p class="local-warning text-sm">
+        Supabase is not configured in this build, so the editor is disabled. The admin needs
+        PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_ANON_KEY at build time plus the posts table from
+        supabase/schema.sql — see docs/supabase-setup.md. Until then, posts live in
+        src/content/blog as markdown.
+      </p>
+    )}
+  </div>
+</Layout>
+
+<script>
+  import { getSession, onAuthStateChange } from '../lib/auth.ts';
+  import { getSupabase } from '../lib/supabase.ts';
+  import type { Session } from '@supabase/supabase-js';
+
+  // Mirrors the owner policy in supabase/schema.sql; change both together.
+  const OWNER_EMAIL = 'redivonaut@gmail.com';
+  const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+  const gate = document.getElementById('admin-gate');
+  const editor = document.getElementById('admin-editor');
+  const listSection = document.getElementById('admin-list');
+  const postsList = document.getElementById('admin-posts');
+  const message = document.getElementById('admin-message');
+  const form = document.getElementById('post-form') as HTMLFormElement | null;
+  const preview = document.getElementById('admin-preview');
+  const fields = {
+    slug: document.getElementById('post-slug') as HTMLInputElement | null,
+    title: document.getElementById('post-title') as HTMLInputElement | null,
+    description: document.getElementById('post-description') as HTMLInputElement | null,
+    pub: document.getElementById('post-pub') as HTMLInputElement | null,
+    updated: document.getElementById('post-updated') as HTMLInputElement | null,
+    tags: document.getElementById('post-tags') as HTMLInputElement | null,
+    body: document.getElementById('post-body') as HTMLTextAreaElement | null,
+    draft: document.getElementById('post-draft') as HTMLInputElement | null,
+  };
+
+  function showMessage(text: string, tone: 'ok' | 'error'): void {
+    if (!message) return;
+    message.textContent = text;
+    message.classList.remove('hidden', 'success-text', 'danger-text');
+    message.classList.add(tone === 'ok' ? 'success-text' : 'danger-text');
+  }
+
+  /** Escape first, then apply a small markdown subset: preview-only, never a source of markup. */
+  function escapeHtml(value: string): string {
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function inlineMarkdown(value: string): string {
+    return value
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noopener noreferrer">$1</a>');
+  }
+
+  function renderPreview(source: string): void {
+    if (!preview) return;
+    const html = escapeHtml(source)
+      .split(/\n{2,}/)
+      .map((block) => {
+        if (block.startsWith('```')) {
+          const code = block.replace(/^```[^\n]*\n?/, '').replace(/\n?```$/, '');
+          return `<pre><code>${code}</code></pre>`;
+        }
+        const heading = /^(#{1,4}) (.*)$/.exec(block);
+        if (heading) {
+          const level = heading[1]?.length ?? 1;
+          return `<h${level}>${inlineMarkdown(heading[2] ?? '')}</h${level}>`;
+        }
+        if (/^[-*] /m.test(block)) {
+          const items = block
+            .split('\n')
+            .filter((line) => /^[-*] /.test(line))
+            .map((line) => `<li>${inlineMarkdown(line.replace(/^[-*] /, ''))}</li>`)
+            .join('');
+          return `<ul>${items}</ul>`;
+        }
+        return `<p>${inlineMarkdown(block.replace(/\n/g, '<br>'))}</p>`;
+      })
+      .join('');
+    preview.innerHTML = html;
+  }
+
+  interface PostRow {
+    slug: string;
+    title: string;
+    description: string;
+    pub_date: string;
+    updated_date: string | null;
+    tags: string[] | null;
+    draft: boolean;
+    body: string;
+  }
+
+  function fillForm(row: PostRow): void {
+    if (fields.slug) fields.slug.value = row.slug;
+    if (fields.title) fields.title.value = row.title;
+    if (fields.description) fields.description.value = row.description;
+    if (fields.pub) fields.pub.value = row.pub_date;
+    if (fields.updated) fields.updated.value = row.updated_date ?? '';
+    if (fields.tags) fields.tags.value = (row.tags ?? []).join(', ');
+    if (fields.body) fields.body.value = row.body ?? '';
+    if (fields.draft) fields.draft.checked = row.draft;
+    renderPreview(fields.body?.value ?? '');
+    editor?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function resetForm(): void {
+    form?.reset();
+    if (fields.draft) fields.draft.checked = true;
+    renderPreview('');
+  }
+
+  async function loadPosts(): Promise<void> {
+    const client = getSupabase();
+    if (!client || !postsList) return;
+    const { data, error } = await client.from('posts').select('*').order('pub_date', { ascending: false });
+    if (error) {
+      showMessage(error.message, 'error');
+      return;
+    }
+    postsList.textContent = '';
+    for (const row of (data ?? []) as PostRow[]) {
+      const item = document.createElement('li');
+      item.className = 'surface-card p-3 flex items-center justify-between gap-3 text-sm';
+
+      const label = document.createElement('span');
+      label.className = 'min-w-0';
+      const title = document.createElement('span');
+      title.className = 'ink font-medium';
+      title.textContent = row.title;
+      const meta = document.createElement('span');
+      meta.className = 'block text-xs ink-muted';
+      meta.textContent = `/${row.slug} · ${row.pub_date}${row.draft ? ' · draft' : ''}`;
+      label.append(title, meta);
+
+      const actions = document.createElement('span');
+      actions.className = 'flex shrink-0 items-center gap-3';
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'text-xs underline ink-soft hover:ink';
+      edit.textContent = 'Edit';
+      edit.addEventListener('click', () => fillForm(row));
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'text-xs underline danger-text';
+      remove.textContent = 'Delete';
+      remove.addEventListener('click', () => {
+        if (!window.confirm(`Delete "${row.title}"? This cannot be undone.`)) return;
+        client.from('posts').delete().eq('slug', row.slug).then(({ error: deleteError }) => {
+          if (deleteError) showMessage(deleteError.message, 'error');
+          else {
+            showMessage('Post deleted.', 'ok');
+            void loadPosts();
+          }
+        });
+      });
+      actions.append(edit, remove);
+
+      item.append(label, actions);
+      postsList.append(item);
+    }
+  }
+
+  function renderSession(session: Session | null): void {
+    const email = session?.user?.email ?? '';
+    const isOwner = Boolean(session) && email === OWNER_EMAIL;
+    editor?.classList.toggle('hidden', !isOwner);
+    listSection?.classList.toggle('hidden', !isOwner);
+    if (gate) {
+      gate.classList.toggle('hidden', isOwner || !session);
+      gate.textContent = session
+        ? `Signed in as ${email}, which is not the owner address; writes will be refused by RLS.`
+        : '';
+    }
+    if (isOwner) void loadPosts();
+  }
+
+  if (getSupabase()) {
+    getSession().then(renderSession).catch(() => renderSession(null));
+    onAuthStateChange(renderSession);
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const client = getSupabase();
+      if (!client) return;
+      const slug = (fields.slug?.value ?? '').trim();
+      const title = (fields.title?.value ?? '').trim();
+      const description = (fields.description?.value ?? '').trim();
+      if (!SLUG_PATTERN.test(slug)) {
+        showMessage('Slug must be lowercase letters, digits, and single hyphens.', 'error');
+        return;
+      }
+      if (!title || !description || !fields.pub?.value) {
+        showMessage('Title, description, and publish date are required.', 'error');
+        return;
+      }
+      const row = {
+        slug,
+        title,
+        description,
+        pub_date: fields.pub.value,
+        updated_date: fields.updated?.value || null,
+        tags: (fields.tags?.value ?? '')
+          .split(',')
+          .map((tag) => tag.trim())
+          .filter(Boolean),
+        draft: fields.draft?.checked ?? true,
+        body: fields.body?.value ?? '',
+      };
+      const { error } = await client.from('posts').upsert(row, { onConflict: 'slug' });
+      if (error) {
+        showMessage(error.message, 'error');
+        return;
+      }
+      showMessage(`Saved /${slug}. Published posts go live on the next deploy.`, 'ok');
+      void loadPosts();
+    });
+
+    document.getElementById('post-new')?.addEventListener('click', resetForm);
+    fields.body?.addEventListener('input', () => renderPreview(fields.body?.value ?? ''));
+  }
+</script>
