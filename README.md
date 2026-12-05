@@ -7,7 +7,7 @@ Redivonaut is a personal site with a habit tracker that actually works offline. 
 - `/` — short intro, what I'm building, a "now" note, and links to the projects below.
 - `/habits` — add, edit, and delete habits; one 52-week heatmap per habit; click any day to toggle it, or use the arrow keys once a cell has focus; current and longest streak per habit. An optional **weekly goal** (positive integer, set in Edit) shows `X/Y this week` — completions in the rolling 7 days ending today — and is absent when unset; localStorage-only, not a Supabase field.
 - `/mood` — one of five ordered moods per local day, over the same 52-week heatmap. Pick today or click any past day; clearing a day removes the entry. An optional plain-text **note** can be added per day from the picker ("Save note"), persists across picker reopens, shows in the today summary and heatmap hover label, and survives backup/restore.
-- Blog — `/blog` lists published markdown posts from `src/content/blog/`; `draft: true` hides a post.
+- Blog — `/blog` lists published posts: markdown files in `src/content/blog/` in local mode (`draft: true` hides a post), or `posts` rows synced to markdown at deploy time in Supabase mode (see [Blog admin](#blog-admin-supabase-mode)).
 - Both tracker pages have export/import controls for a JSON backup of the local data.
 
 Data lives in `localStorage` by default. No account, no network, no backend.
@@ -43,6 +43,18 @@ locally: `npm run dev` lists them on `/blog` with a Draft badge. To publish, set
 `draft: false`, then commit and push — CI deploys `master` to GitHub Pages. Edits
 work the same way: change the file, preview, commit. Add `updatedDate: YYYY-MM-DD`
 to show an "Updated" line on a post you revise.
+
+## Blog admin (Supabase mode)
+
+When both `PUBLIC_SUPABASE_*` are present at build time and the schema is applied,
+`/admin` becomes a post editor behind the same magic-link sign-in as the trackers,
+and the live blog reads from the `posts` table: `deploy.yml` runs
+`scripts/sync-posts.ts` to rewrite `src/content/blog/*.md` from the database before
+the build. Edits go live on the next deploy — trigger it with **Actions → Deploy to
+GitHub Pages → Run workflow**. Drafts preview inside `/admin` and stay hidden from
+the blog until you uncheck Draft. Without the env vars the page reports itself
+disabled and the file-based workflow above is the source of truth. Full runbook,
+including migrating the git-tracked posts: [docs/supabase-setup.md](docs/supabase-setup.md).
 
 ## Checks
 

@@ -25,8 +25,8 @@ export function slugify(title: string): string {
   return slug || 'post';
 }
 
-/** YAML-safe double-quoted scalar: escapes backslashes and quotes. */
-function yamlString(value: string): string {
+/** YAML-safe double-quoted scalar: escapes backslashes and quotes. Shared with sync-posts. */
+export function yamlString(value: string): string {
   return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
