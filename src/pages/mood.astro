@@ -5,7 +5,6 @@
  * signed-out visitors see a prompt and no read is issued.
  */
 import Layout from '../layouts/Layout.astro';
-import DataTools from '../components/DataTools.astro';
 ---
 
 <Layout
@@ -39,8 +38,6 @@ import DataTools from '../components/DataTools.astro';
       <div id="mood-heatmap" class="hidden"></div>
       <p id="mood-status" class="hidden text-sm" role="status" aria-live="polite"></p>
     </section>
-
-    <DataTools />
   </div>
 
   <div

@@ -31,6 +31,22 @@ check('dash lists become list items', () => {
   assert.equal(renderMarkdown('- one\n- two'), '<ul><li>one</li><li>two</li></ul>');
 });
 
+check('numbered lists become ordered list items', () => {
+  assert.equal(renderMarkdown('1. first\n2. second'), '<ol><li>first</li><li>second</li></ol>');
+});
+
+check('a block of dashes becomes a horizontal rule', () => {
+  assert.equal(renderMarkdown('---'), '<hr>');
+  assert.equal(renderMarkdown('before\n\n***\n\nafter'), '<p>before</p><hr><p>after</p>');
+});
+
+check('quoted lines become a blockquote, contents still escaped', () => {
+  assert.equal(renderMarkdown('> quoted **text**'), '<blockquote><p>quoted <strong>text</strong></p></blockquote>');
+  const out = renderMarkdown('> <script>alert(1)</script>');
+  assert.equal(out.includes('<script>'), false);
+  assert.ok(out.includes('&lt;script&gt;'));
+});
+
 check('single newlines inside a paragraph become line breaks', () => {
   assert.equal(renderMarkdown('line one\nline two'), '<p>line one<br>line two</p>');
 });

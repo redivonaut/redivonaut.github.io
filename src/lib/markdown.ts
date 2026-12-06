@@ -40,6 +40,23 @@ export function renderMarkdown(source: string): string {
         const level = heading[1]?.length ?? 1;
         return `<h${level}>${inlineMarkdown(heading[2] ?? '')}</h${level}>`;
       }
+      if (/^(-{3,}|\*{3,}|_{3,})$/.test(block)) {
+        return '<hr>';
+      }
+      // escapeHtml runs first, so a quoted line starts with &gt;.
+      const quoteLines = block.split('\n');
+      if (quoteLines.every((line) => /^&gt;\s?/.test(line))) {
+        const inner = quoteLines.map((line) => line.replace(/^&gt;\s?/, '')).join('<br>');
+        return `<blockquote><p>${inlineMarkdown(inner)}</p></blockquote>`;
+      }
+      if (/^\d+\. /m.test(block)) {
+        const items = block
+          .split('\n')
+          .filter((line) => /^\d+\. /.test(line))
+          .map((line) => `<li>${inlineMarkdown(line.replace(/^\d+\. /, ''))}</li>`)
+          .join('');
+        return `<ol>${items}</ol>`;
+      }
       if (/^[-*] /m.test(block)) {
         const items = block
           .split('\n')

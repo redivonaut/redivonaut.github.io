@@ -19,10 +19,10 @@ describes the site for humans; this file describes how changes get made here.
 | Pure domain logic | `src/lib/habits.ts`, `src/lib/moods.ts`, `src/lib/contrast.ts`, `src/lib/palette.ts` |
 | Storage adapters | `src/lib/habit-store.ts`, `src/lib/mood-store.ts`, `src/lib/supabase.ts` |
 | Browser-only rendering | `src/lib/heatmap.ts`, `src/lib/color-picker.ts`, `src/lib/auth.ts` |
-| Backup/restore | `src/lib/data-transfer.ts`, `src/components/DataTools.astro` (both tracker pages) |
+| Backup/restore | `src/lib/data-transfer.ts`, `src/components/DataTools.astro` (account dashboard) |
 | Presentation | `src/components/`, `src/layouts/`, `src/styles/global.css` |
 | Content | `src/content/blog/*.md`, typed by `src/content.config.ts`; scaffold drafts with `npm run new-post` (drafts preview at `/blog` in dev when Supabase is unconfigured) |
-| Account + runtime blog | `src/pages/admin.astro` (account dashboard), `src/pages/404.astro` (runtime post shim), `src/lib/markdown.ts` (escape-first client renderer), `posts` table + policies in `supabase/schema.sql` |
+| Account + runtime blog | `src/pages/admin.astro` (account dashboard), `src/pages/404.astro` (runtime post shim), `src/lib/markdown.ts` (escape-first client renderer), `src/lib/markdown-editor.ts` (pure toolbar text ops), `posts` table + policies in `supabase/schema.sql` |
 | Tests | `scripts/verify-*.ts` (plain Node, no test framework) |
 | Automation | `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `.github/pull_request_template.md` |
 | Supabase runbook | `docs/supabase-setup.md` |
@@ -105,6 +105,7 @@ node --experimental-strip-types scripts/verify-contrast.ts  # WCAG contrast of t
 node --experimental-strip-types scripts/verify-data-transfer.ts # JSON backup round-trip
 node --experimental-strip-types scripts/verify-new-post.ts  # post scaffold fixtures
 node --experimental-strip-types scripts/verify-markdown.ts # client markdown renderer fixtures
+node --experimental-strip-types scripts/verify-markdown-editor.ts # editor toolbar text fixtures
 node --experimental-strip-types scripts/verify-build.ts     # built pages and internal links
 ```
 

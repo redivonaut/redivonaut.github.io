@@ -1,18 +1,21 @@
 ---
 /**
- * Owner account dashboard: sign-in state plus the post editor, gated by the
- * same Supabase magic-link session the trackers use. Dormant (notice only)
- * when PUBLIC_SUPABASE_* is unset; the RLS owner policies in
- * supabase/schema.sql are the real write boundary.
+ * Owner account dashboard: sign-in state, the post editor (formatting toolbar
+ * plus a live preview that mirrors the published post page), and backup
+ * controls for the browser-local tracker data. Gated by the same Supabase
+ * magic-link session the trackers use. Dormant (notice only) when
+ * PUBLIC_SUPABASE_* is unset; the RLS owner policies in supabase/schema.sql
+ * are the real write boundary.
  */
 import Layout from '../layouts/Layout.astro';
 import AuthBar from '../components/AuthBar.astro';
+import DataTools from '../components/DataTools.astro';
 import { isConfigured } from '../lib/auth.ts';
 
 const configured = isConfigured();
 ---
 
-<Layout title="Account" description="Sign-in and post management.">
+<Layout title="Account" description="Sign-in, post management, and data backups.">
   <div class="max-w-3xl space-y-6">
     <div class="flex items-baseline justify-between">
       <h1 class="text-3xl font-semibold ink">Account</h1>
@@ -59,8 +62,24 @@ const configured = isConfigured();
               </div>
             </div>
             <div>
-              <label for="post-body" class="block text-xs font-medium ink-muted mb-1.5 uppercase tracking-wider">Body (markdown)</label>
-              <textarea id="post-body" rows="12" class="neu-input w-full px-3 py-2 text-sm outline-none font-mono"></textarea>
+              <div class="mb-1.5 flex items-baseline justify-between gap-2">
+                <label for="post-body" class="text-xs font-medium ink-muted uppercase tracking-wider">Body (markdown)</label>
+                <span class="hidden text-[10px] ink-muted sm:inline">Ctrl/Cmd+B bold · Ctrl/Cmd+I italic · Ctrl/Cmd+K link</span>
+              </div>
+              <div id="editor-toolbar" class="mb-2 flex flex-wrap gap-1" role="toolbar" aria-label="Formatting">
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs font-bold" data-md="bold" title="Bold" aria-label="Bold">B</button>
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs italic" data-md="italic" title="Italic" aria-label="Italic">I</button>
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs font-medium" data-md="h2" title="Heading 2" aria-label="Heading 2">H2</button>
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs font-medium" data-md="h3" title="Heading 3" aria-label="Heading 3">H3</button>
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs" data-md="link" title="Link" aria-label="Link">Link</button>
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs font-mono" data-md="code" title="Inline code" aria-label="Inline code">code</button>
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs font-mono" data-md="codeblock" title="Code block" aria-label="Code block">block</button>
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs" data-md="ul" title="Bulleted list" aria-label="Bulleted list">• list</button>
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs" data-md="ol" title="Numbered list" aria-label="Numbered list">1. list</button>
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs" data-md="quote" title="Quote" aria-label="Quote">quote</button>
+                <button type="button" class="neu-button-quiet px-2 py-1 text-xs" data-md="hr" title="Divider" aria-label="Divider">—</button>
+              </div>
+              <textarea id="post-body" rows="14" class="neu-input w-full px-3 py-2 text-sm outline-none font-mono" placeholder="Write your post in markdown…"></textarea>
             </div>
             <label class="flex items-center gap-2 text-sm ink-soft">
               <input type="checkbox" id="post-draft" checked class="accent-current" />
@@ -73,7 +92,15 @@ const configured = isConfigured();
           </form>
           <div>
             <h2 class="text-xs font-medium ink-muted uppercase tracking-wider mb-2">Preview</h2>
-            <div id="admin-preview" class="prose text-sm"></div>
+            <div class="surface-card p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <time id="preview-date" class="text-xs ink-muted"></time>
+                <span id="preview-updated" class="hidden text-xs ink-muted"></span>
+                <span id="preview-draft" class="hidden rounded border border-[var(--hairline)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider ink-muted">Draft</span>
+              </div>
+              <h2 id="preview-title" class="text-3xl font-semibold ink mb-4"></h2>
+              <div id="admin-preview" class="prose text-sm"></div>
+            </div>
           </div>
         </section>
 
@@ -92,6 +119,8 @@ const configured = isConfigured();
         src/content/blog as markdown.
       </p>
     )}
+
+    <DataTools />
   </div>
 </Layout>
 
@@ -99,6 +128,12 @@ const configured = isConfigured();
   import { getSession, onAuthStateChange } from '../lib/auth.ts';
   import { getSupabase } from '../lib/supabase.ts';
   import { renderMarkdown } from '../lib/markdown.ts';
+  import {
+    insertDivider,
+    toggleLinePrefix,
+    wrapSelection,
+    type EditResult,
+  } from '../lib/markdown-editor.ts';
   import type { Session } from '@supabase/supabase-js';
 
   // Mirrors the owner policy in supabase/schema.sql; change both together.
@@ -112,6 +147,10 @@ const configured = isConfigured();
   const message = document.getElementById('admin-message');
   const form = document.getElementById('post-form') as HTMLFormElement | null;
   const preview = document.getElementById('admin-preview');
+  const previewTitle = document.getElementById('preview-title');
+  const previewDate = document.getElementById('preview-date') as HTMLTimeElement | null;
+  const previewUpdated = document.getElementById('preview-updated');
+  const previewDraft = document.getElementById('preview-draft');
   const fields = {
     slug: document.getElementById('post-slug') as HTMLInputElement | null,
     title: document.getElementById('post-title') as HTMLInputElement | null,
@@ -132,9 +171,23 @@ const configured = isConfigured();
 
   // Shared client-side renderer (escape-first markdown subset); the same one
   // the live blog and the 404 post shim use, so previews match what ships.
-  function renderPreview(source: string): void {
+  function renderPreview(): void {
     if (!preview) return;
-    preview.innerHTML = renderMarkdown(source);
+    preview.innerHTML = renderMarkdown(fields.body?.value ?? '');
+
+    if (previewTitle) previewTitle.textContent = fields.title?.value.trim() || 'Untitled post';
+    if (previewDate) {
+      const pub = fields.pub?.value ?? '';
+      previewDate.textContent = pub;
+      previewDate.dateTime = pub;
+      previewDate.classList.toggle('hidden', !pub);
+    }
+    if (previewUpdated) {
+      const updated = fields.updated?.value ?? '';
+      previewUpdated.textContent = updated ? `Updated ${updated}` : '';
+      previewUpdated.classList.toggle('hidden', !updated);
+    }
+    if (previewDraft) previewDraft.classList.toggle('hidden', !(fields.draft?.checked ?? true));
   }
 
   interface PostRow {
@@ -157,14 +210,14 @@ const configured = isConfigured();
     if (fields.tags) fields.tags.value = (row.tags ?? []).join(', ');
     if (fields.body) fields.body.value = row.body ?? '';
     if (fields.draft) fields.draft.checked = row.draft;
-    renderPreview(fields.body?.value ?? '');
+    renderPreview();
     editor?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function resetForm(): void {
     form?.reset();
     if (fields.draft) fields.draft.checked = true;
-    renderPreview('');
+    renderPreview();
   }
 
   async function loadPosts(): Promise<void> {
@@ -279,6 +332,55 @@ const configured = isConfigured();
     });
 
     document.getElementById('post-new')?.addEventListener('click', resetForm);
-    fields.body?.addEventListener('input', () => renderPreview(fields.body?.value ?? ''));
+
+    // Live preview: re-render whenever a field that feeds the post page moves.
+    for (const field of [fields.title, fields.pub, fields.updated, fields.body]) {
+      field?.addEventListener('input', renderPreview);
+    }
+    fields.draft?.addEventListener('change', renderPreview);
+    renderPreview();
+
+    // Formatting toolbar. The text surgery lives in the pure markdown-editor
+    // helpers; this only applies the result and restores the selection so
+    // edits can be chained.
+    const TOOL_ACTIONS: Record<string, (v: string, s: number, e: number) => EditResult> = {
+      bold: (v, s, e) => wrapSelection(v, s, e, '**', '**'),
+      italic: (v, s, e) => wrapSelection(v, s, e, '*', '*'),
+      h2: (v, s, e) => toggleLinePrefix(v, s, e, '## ', /^#{1,6} /),
+      h3: (v, s, e) => toggleLinePrefix(v, s, e, '### ', /^#{1,6} /),
+      link: (v, s, e) => wrapSelection(v, s, e, '[', '](https://)'),
+      code: (v, s, e) => wrapSelection(v, s, e, '`', '`'),
+      codeblock: (v, s, e) => wrapSelection(v, s, e, '```\n', '\n```'),
+      ul: (v, s, e) => toggleLinePrefix(v, s, e, '- '),
+      ol: (v, s, e) => toggleLinePrefix(v, s, e, '1. '),
+      quote: (v, s, e) => toggleLinePrefix(v, s, e, '> '),
+      hr: insertDivider,
+    };
+
+    function applyTool(action: string): void {
+      const body = fields.body;
+      const apply = TOOL_ACTIONS[action];
+      if (!body || !apply) return;
+      const result = apply(body.value, body.selectionStart, body.selectionEnd);
+      body.value = result.value;
+      body.focus();
+      body.setSelectionRange(result.selStart, result.selEnd);
+      renderPreview();
+    }
+
+    document.getElementById('editor-toolbar')?.addEventListener('click', (event) => {
+      const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-md]');
+      const action = button?.dataset.md;
+      if (action) applyTool(action);
+    });
+
+    fields.body?.addEventListener('keydown', (event) => {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      const key = event.key.toLowerCase();
+      const action = key === 'b' ? 'bold' : key === 'i' ? 'italic' : key === 'k' ? 'link' : '';
+      if (!action) return;
+      event.preventDefault();
+      applyTool(action);
+    });
   }
 </script>
