@@ -19,11 +19,17 @@ function check(condition: boolean, message: string): void {
 
 check(existsSync(dist), 'dist/ is missing — run npm run build first');
 
-const required = ['index.html', '404.html', 'habits/index.html', 'mood/index.html', 'blog/index.html'];
+const required = ['index.html', '404.html', 'blog/index.html'];
 for (const page of required) {
   const file = path.join(dist, page);
   check(existsSync(file), `missing page: dist/${page}`);
   check(statSync(file).size > 0, `empty page: dist/${page}`);
+}
+
+// The habit and mood trackers were removed; a leftover page would mean a stale
+// route survived the deletion.
+for (const retired of ['habits/index.html', 'mood/index.html']) {
+  check(!existsSync(path.join(dist, retired)), `retired page still built: dist/${retired}`);
 }
 
 function htmlFiles(dir: string): string[] {

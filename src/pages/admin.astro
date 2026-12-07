@@ -1,21 +1,19 @@
 ---
 /**
- * Owner account dashboard: sign-in state, the post editor (formatting toolbar
- * plus a live preview that mirrors the published post page), and backup
- * controls for the browser-local tracker data. Gated by the same Supabase
- * magic-link session the trackers use. Dormant (notice only) when
+ * Owner account dashboard: sign-in state and the post editor (formatting
+ * toolbar plus a live preview that mirrors the published post page). Gated by
+ * the Supabase magic-link session. Dormant (notice only) when
  * PUBLIC_SUPABASE_* is unset; the RLS owner policies in supabase/schema.sql
  * are the real write boundary.
  */
 import Layout from '../layouts/Layout.astro';
 import AuthBar from '../components/AuthBar.astro';
-import DataTools from '../components/DataTools.astro';
 import { isConfigured } from '../lib/auth.ts';
 
 const configured = isConfigured();
 ---
 
-<Layout title="Account" description="Sign-in, post management, and data backups.">
+<Layout title="Account" description="Sign-in and post management.">
   <div class="max-w-3xl space-y-6">
     <div class="flex items-baseline justify-between">
       <h1 class="text-3xl font-semibold ink">Account</h1>
@@ -58,7 +56,7 @@ const configured = isConfigured();
               </div>
               <div>
                 <label for="post-tags" class="block text-xs font-medium ink-muted mb-1.5 uppercase tracking-wider">Tags (comma-sep.)</label>
-                <input type="text" id="post-tags" class="neu-input w-full px-3 py-2 text-sm outline-none" placeholder="blog, habits" />
+                <input type="text" id="post-tags" class="neu-input w-full px-3 py-2 text-sm outline-none" placeholder="blog, notes" />
               </div>
             </div>
             <div>
@@ -93,13 +91,15 @@ const configured = isConfigured();
           <div>
             <h2 class="text-xs font-medium ink-muted uppercase tracking-wider mb-2">Preview</h2>
             <div class="surface-card p-5">
-              <div class="flex items-center gap-2 mb-3">
-                <time id="preview-date" class="text-xs ink-muted"></time>
-                <span id="preview-updated" class="hidden text-xs ink-muted"></span>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4 text-xs ink-muted">
+                <time id="preview-date"></time>
+                <span id="preview-reading" class="hidden"></span>
+                <span id="preview-updated" class="hidden"></span>
                 <span id="preview-draft" class="hidden rounded border border-[var(--hairline)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider ink-muted">Draft</span>
               </div>
-              <h2 id="preview-title" class="text-3xl font-semibold ink mb-4"></h2>
-              <div id="admin-preview" class="prose text-sm"></div>
+              <h2 id="preview-title" class="text-3xl font-semibold ink"></h2>
+              <p id="preview-description" class="mt-2 text-sm ink-soft"></p>
+              <div id="admin-preview" class="prose text-sm mt-6"></div>
             </div>
           </div>
         </section>
@@ -120,13 +120,13 @@ const configured = isConfigured();
       </p>
     )}
 
-    <DataTools />
   </div>
 </Layout>
 
 <script>
   import { getSession, onAuthStateChange } from '../lib/auth.ts';
   import { getSupabase } from '../lib/supabase.ts';
+  import { formatPostDate, readingTime } from '../lib/blog.ts';
   import { renderMarkdown } from '../lib/markdown.ts';
   import {
     insertDivider,
@@ -148,7 +148,9 @@ const configured = isConfigured();
   const form = document.getElementById('post-form') as HTMLFormElement | null;
   const preview = document.getElementById('admin-preview');
   const previewTitle = document.getElementById('preview-title');
+  const previewDescription = document.getElementById('preview-description');
   const previewDate = document.getElementById('preview-date') as HTMLTimeElement | null;
+  const previewReading = document.getElementById('preview-reading');
   const previewUpdated = document.getElementById('preview-updated');
   const previewDraft = document.getElementById('preview-draft');
   const fields = {
@@ -173,18 +175,26 @@ const configured = isConfigured();
   // the live blog and the 404 post shim use, so previews match what ships.
   function renderPreview(): void {
     if (!preview) return;
-    preview.innerHTML = renderMarkdown(fields.body?.value ?? '');
+    const body = fields.body?.value ?? '';
+    preview.innerHTML = renderMarkdown(body);
 
     if (previewTitle) previewTitle.textContent = fields.title?.value.trim() || 'Untitled post';
+    if (previewDescription) {
+      previewDescription.textContent = fields.description?.value.trim() ?? '';
+    }
     if (previewDate) {
       const pub = fields.pub?.value ?? '';
-      previewDate.textContent = pub;
+      previewDate.textContent = pub ? formatPostDate(pub) : '';
       previewDate.dateTime = pub;
       previewDate.classList.toggle('hidden', !pub);
     }
+    if (previewReading) {
+      previewReading.textContent = `${readingTime(body)} min read`;
+      previewReading.classList.toggle('hidden', !body.trim());
+    }
     if (previewUpdated) {
       const updated = fields.updated?.value ?? '';
-      previewUpdated.textContent = updated ? `Updated ${updated}` : '';
+      previewUpdated.textContent = updated ? `Updated ${formatPostDate(updated)}` : '';
       previewUpdated.classList.toggle('hidden', !updated);
     }
     if (previewDraft) previewDraft.classList.toggle('hidden', !(fields.draft?.checked ?? true));
@@ -334,7 +344,7 @@ const configured = isConfigured();
     document.getElementById('post-new')?.addEventListener('click', resetForm);
 
     // Live preview: re-render whenever a field that feeds the post page moves.
-    for (const field of [fields.title, fields.pub, fields.updated, fields.body]) {
+    for (const field of [fields.title, fields.description, fields.pub, fields.updated, fields.body]) {
       field?.addEventListener('input', renderPreview);
     }
     fields.draft?.addEventListener('change', renderPreview);

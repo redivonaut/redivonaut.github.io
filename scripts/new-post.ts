@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { toLocalDateKey } from '../src/lib/habits.ts';
+import { toLocalDateKey } from '../src/lib/blog.ts';
 
 const BLOG_DIR = 'src/content/blog';
 

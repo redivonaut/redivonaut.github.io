@@ -1,8 +1,9 @@
 # Supabase setup (one-time, manual)
 
-The site is local-first by default. Supabase is only used when **both**
+The site is static by default. Supabase is only used when **both**
 `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` are present at build time;
-otherwise the stores stay in localStorage and no network request is made.
+otherwise the blog is built from the markdown files in `src/content/blog` and no
+network request is made.
 
 Do the steps below in order. The important part is step 4: the tables are protected
 by row level security, so setting the env vars before the schema exists gives you a
@@ -28,17 +29,22 @@ session, every query is refused and the site will look empty rather than broken.
 ## 3. Apply the schema
 
 Paste `supabase/schema.sql` into **SQL Editor → New query** and run it. It creates
-`habits`, `completions`, `moods`, and `posts`, grants access to `authenticated`,
-revokes anonymous access, and installs owner-only policies for all operations
-including SELECT. The one exception is `posts`: published rows (`draft = false`)
-are publicly readable, because the blog is a public page; drafts stay owner-only.
-Nothing in CI or the build applies this file.
+the `posts` table, grants access to `authenticated`, and installs the policies:
+published rows (`draft = false`) are publicly readable because the blog is a
+public page; drafts and every write stay owner-only. Nothing in CI or the build
+applies this file.
 
-Re-running this file is always safe: tables, columns, and indexes use
-`if not exists`, and every policy is dropped before it is created (`create policy`
-has no `if not exists` form). That includes projects carrying an older version of
-the file. To change the owner address later, update the email everywhere in the
-file and run it again — the drops replace the old policies automatically.
+Re-running this file is safe: the table uses `if not exists`, and every policy
+is dropped before it is created (`create policy` has no `if not exists` form).
+To change the owner address later, update the email everywhere in the file and
+run it again — the drops replace the old policies automatically.
+
+The file also carries commented-out `drop table` lines for the habit and mood
+tables from the retired trackers. They are commented so re-applying the schema
+never destroys old history; uncomment them once you no longer need that data.
+While the tables remain, the schema revokes anon access and drops the old
+public-read policies on them, so retired tracker history cannot be read with the
+public anon key.
 
 ## 4. Configure the site
 
@@ -54,7 +60,7 @@ usual sense. The RLS policies, not the key, are the boundary.
 
 ## 5. Blog: account dashboard and live publishing
 
-With the schema applied and the secrets set, the header shows a **Sign in** button
+With the schema applied and the secrets set, the header shows a **Sign in** link
 (that becomes **Account** once signed in) opening `/admin`: the owner dashboard
 with the magic-link sign-in card and the post editor (owner address only; RLS
 refuses anyone else).
@@ -75,24 +81,22 @@ which fetches the post by slug.
 
 ## 6. Verify
 
-1. With no session, `/habits` and `/mood` should show the sign-in prompt and no
-   queries should appear in the Supabase logs.
-2. Sign in with the magic link. Create a habit, toggle a day, and set a mood.
-3. Check that the four tables contain the rows and that a different signed-in
-   account sees none of them.
-4. Sign in from the header button, save a published test post in `/admin`, and
-   confirm it appears on `/blog` without any deploy; then delete the row.
+1. With no session, `/admin` should show the sign-in card and no queries should
+   appear in the Supabase logs.
+2. Sign in with the magic link. Save a published test post in `/admin`.
+3. Check that `posts` contains the row and that a different signed-in account
+   cannot read the draft or write to the table.
+4. Confirm the post appears on `/blog` without any deploy, then delete the row.
 
 Common symptoms:
 
-- `PGRST205` ("could not find the table in the schema cache"): the tables exist but
-  the grants in step 3 were not applied.
-- Empty lists after signing in: the policy email does not match the session email.
-- `Sign in to change habits.`: there is no active session, which is expected when
-  signed out.
+- `PGRST205` ("could not find the table in the schema cache"): the table exists
+  but the grants in step 3 were not applied.
+- Empty dashboard after signing in: the policy email does not match the session
+  email.
 
 ## Rollback
 
 Remove both secrets and redeploy (or delete the two lines from `.env`). The site
-returns to local mode. Note that rows written to Supabase are **not** copied back
-into the browser; the export/import controls only cover localStorage data.
+returns to the markdown blog. Rows written to Supabase are **not** copied back
+into `src/content/blog`, so export anything you want to keep before rolling back.
