@@ -5,7 +5,8 @@ server routes.
 
 ## What's here
 
-- `/` — hero with the Voyager Golden Record quote and a short writing teaser.
+- `/` — hero with the Voyager Golden Record quote, three featured projects, and a
+  short writing teaser.
 - `/blog` — posts listed newest first with date, reading time, description, and
   tags. In Supabase mode the list renders live from the `posts` table, so
   publishing from `/admin` needs no rebuild.
