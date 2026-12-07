@@ -9,14 +9,14 @@ import HabitList from '../components/HabitList.astro';
   description="Track daily habits across a 52-week heatmap, with streaks."
 >
   <div class="max-w-3xl space-y-8">
-    <div>
+    <div class="surface-card p-4">
       <h1 class="text-3xl font-semibold ink mb-2">Habit Tracker</h1>
       <p class="ink-soft text-sm leading-relaxed">
         One row of 52 weeks per habit. Click any day to toggle it; data persists across devices via Supabase or stays in this browser.
       </p>
     </div>
 
-    <section aria-label="Add a new habit">
+    <section class="surface-card p-4" aria-label="Add a new habit">
       <HabitForm />
     </section>
 
