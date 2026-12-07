@@ -20,30 +20,21 @@ const { hideAtTop = false } = Astro.props;
     </a>
 
     <div class="flex items-center gap-3">
+      <!-- Account surface: always visible; the client script swaps the label
+           to Account when a Supabase session exists. -->
+      <a
+        id="account-link"
+        href="/admin"
+        class="neu-button-quiet px-2.5 py-1.5 text-sm"
+      >
+        Sign in
+      </a>
+
       <nav class="hidden md:flex items-center gap-6 text-sm" aria-label="Primary">
-        <a href="/" class="ink-soft hover:ink transition-colors py-1.5">
-          Home
-        </a>
-        <a href="/habits" class="ink-soft hover:ink transition-colors py-1.5">
-          Habits
-        </a>
-        <a href="/mood" class="ink-soft hover:ink transition-colors py-1.5">
-          Mood
-        </a>
         <a href="/blog" class="ink-soft hover:ink transition-colors py-1.5">
           Blog
         </a>
       </nav>
-
-      <!-- Account surface: hidden until the client script confirms Supabase
-           is configured, then shows Sign in (or Account when signed in). -->
-      <a
-        id="account-link"
-        href="/admin"
-        class="neu-button-quiet hidden px-2.5 py-1.5 text-sm"
-      >
-        Sign in
-      </a>
 
       <div class="h-4 w-px bg-[var(--hairline)] hidden md:block" />
 
@@ -81,14 +72,8 @@ const { hideAtTop = false } = Astro.props;
     class="hidden md:hidden absolute top-full inset-x-0 bg-[var(--surface)] border-b border-[var(--hairline)]"
   >
     <nav class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-1 py-3 text-sm" aria-label="Mobile">
-      <a href="/" class="neu-button-quiet px-2 py-1.5">
-        Home
-      </a>
-      <a href="/habits" class="neu-button-quiet px-2 py-1.5">
-        Habits
-      </a>
-      <a href="/mood" class="neu-button-quiet px-2 py-1.5">
-        Mood
+      <a href="/admin" class="neu-button-quiet px-2 py-1.5">
+        Account
       </a>
       <a href="/blog" class="neu-button-quiet px-2 py-1.5">
         Blog
@@ -129,14 +114,13 @@ const { hideAtTop = false } = Astro.props;
 
   updateIcon();
 
-  // Account button: stays hidden in local mode (no Supabase env), otherwise
-  // tracks the session so the label matches what the dashboard will show.
+  // Account link is always visible; with Supabase configured it tracks the
+  // session so the label matches what the dashboard will show.
   const accountLink = document.getElementById('account-link') as HTMLAnchorElement | null;
   if (accountLink && isConfigured()) {
     const renderAccount = (session: Session | null): void => {
       accountLink.textContent = session ? 'Account' : 'Sign in';
     };
-    accountLink.classList.remove('hidden');
     getSession().then(renderAccount).catch(() => renderAccount(null));
     onAuthStateChange(renderAccount);
   }

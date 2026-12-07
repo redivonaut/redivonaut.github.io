@@ -657,18 +657,17 @@
  * so each theme gets the variant its background suits. */
 .voyager-silhouette {
   position: absolute;
-  right: 24px;
-  bottom: 24px;
-  height: clamp(420px, 66vh, 680px);
+  right: -16px;
+  bottom: 0;
+  height: clamp(560px, 86vh, 920px);
   aspect-ratio: 952 / 1168;
   background-image: url('/voyager-amber.png');
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  opacity: 0.45;
   pointer-events: none;
   z-index: 0;
-  transform: rotate(8deg);
+  transform: rotate(10deg);
 }
 
 .dark .voyager-silhouette {
@@ -766,10 +765,9 @@
   }
 
   .voyager-silhouette {
-    height: clamp(260px, 40vh, 340px);
-    opacity: 0.25;
-    right: 12px;
-    bottom: 12px;
+    height: clamp(300px, 46vh, 400px);
+    right: 0;
+    bottom: 0;
   }
 }
 
