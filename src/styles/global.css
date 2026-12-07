@@ -553,7 +553,6 @@
 }
 
 .site-header.visible,
-.site-header.hovered,
 .site-header:focus-within {
   transform: translateY(0);
 }

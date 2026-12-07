@@ -162,6 +162,8 @@ const { hideAtTop = false } = Astro.props;
   function setAccountMenu(open: boolean) {
     accountMenu?.classList.toggle('hidden', !open);
     accountToggle?.setAttribute('aria-expanded', String(open));
+    // Opening or closing the dropdown changes whether the header may hide.
+    updateHeader();
   }
 
   accountToggle?.addEventListener('click', () => {
@@ -174,7 +176,13 @@ const { hideAtTop = false } = Astro.props;
     setAccountMenu(false);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') setAccountMenu(false);
+    if (e.key !== 'Escape') return;
+    setAccountMenu(false);
+    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+      mobileMenu.classList.add('hidden');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+      updateHeader();
+    }
   });
 
   // The menu link tracks the Supabase session so the label matches what the
@@ -189,7 +197,7 @@ const { hideAtTop = false } = Astro.props;
   }
 
   // Header show/hide: hidden at the top of the page, slides in on scroll or
-  // hover (and whenever the mobile menu is open).
+  // hover (and whenever either menu is open).
   const menuToggle = document.getElementById('mobile-menu-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
 
@@ -200,12 +208,15 @@ const { hideAtTop = false } = Astro.props;
 
   function updateHeader() {
     if (!header) return;
-    const menuOpen = !!mobileMenu && !mobileMenu.classList.contains('hidden');
+    // Either menu being open keeps the header on screen, so an open dropdown
+    // can never be stranded off the top edge.
+    const menuOpen =
+      (!!mobileMenu && !mobileMenu.classList.contains('hidden')) ||
+      (!!accountMenu && !accountMenu.classList.contains('hidden'));
     // Off the home page the header never hides; on / it stays hidden until
-    // the visitor scrolls, hovers, or opens the mobile menu.
+    // the visitor scrolls, hovers, or opens a menu.
     const show = !hideAtTop || isHovered || window.scrollY > 0 || menuOpen;
     header.classList.toggle('visible', show);
-    header.classList.toggle('hovered', show);
     ticking = false;
   }
 

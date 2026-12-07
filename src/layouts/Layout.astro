@@ -10,11 +10,11 @@ export interface Props {
   image?: string;
   /** Drop the centered content column (full-bleed hero pages manage their own). */
   bleed?: boolean;
+  /** Hide the header at the very top of the page until scrolled or hovered. */
+  hideAtTop?: boolean;
 }
 
-const { title, description, type = 'website', image, bleed = false } = Astro.props;
-
-const isHome = Astro.url.pathname === '/';
+const { title, description, type = 'website', image, bleed = false, hideAtTop = false } = Astro.props;
 
 const siteName = 'Redivonaut';
 const pageTitle = title ? `${title} • ${siteName}` : siteName;
@@ -83,7 +83,7 @@ const twitterCard = ogImage ? 'summary_large_image' : 'summary';
     </style>
   </head>
   <body class="antialiased transition-colors">
-    <Header hideAtTop={isHome} />
+    <Header hideAtTop={hideAtTop} />
     <main class={bleed ? 'min-h-[calc(100vh-240px)]' : 'max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[calc(100vh-240px)]'}>
       <slot />
     </main>
