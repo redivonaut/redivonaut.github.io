@@ -617,7 +617,10 @@
   min-height: calc(100vh - var(--header-height));
   padding: 144px 0 calc(var(--rhythm) * 2);
   text-align: left;
-  overflow: hidden;
+  /* The voyager art bleeds off the right edge on purpose; clip sideways
+   * overflow so the page never gets a horizontal scrollbar, while staying
+   * open vertically so the art runs down into the rest of the page. */
+  overflow-x: clip;
 }
 
 .hero-content {
@@ -652,22 +655,24 @@
   margin: 0;
 }
 
-/* Voyager graphic fills the hero's right-hand whitespace. The art swaps
- * with the theme — flat amber drawing on light, neon wireframe on dark —
- * so each theme gets the variant its background suits. */
+/* Voyager graphic anchored at the top of the page, tall enough to run the
+ * whole homepage behind the content (negative z-index keeps it under the
+ * cards and text) and bleeding off the right edge. The art swaps with the
+ * theme — flat amber drawing on light, neon wireframe on dark — so each
+ * theme gets the variant its background suits. */
 .voyager-silhouette {
   position: absolute;
+  top: 0;
   right: 0;
-  bottom: -24px;
-  height: clamp(640px, 95vh, 1040px);
+  height: clamp(820px, 170vh, 1600px);
   aspect-ratio: 952 / 1168;
   background-image: url('/voyager-amber.png');
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
   pointer-events: none;
-  z-index: 0;
-  transform: rotate(20deg);
+  z-index: -1;
+  transform: rotate(30deg);
 }
 
 .dark .voyager-silhouette {
@@ -765,9 +770,10 @@
   }
 
   .voyager-silhouette {
-    height: clamp(300px, 46vh, 400px);
+    height: clamp(420px, 70vh, 620px);
     right: 0;
-    bottom: 0;
+    top: 0;
+    bottom: auto;
   }
 }
 

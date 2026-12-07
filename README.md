@@ -4,7 +4,7 @@ Redivonaut is a personal site with a habit tracker that actually works offline. 
 
 ## What's here
 
-- `/` — hero with the Voyager Golden Record quote, project cards, and a "now" note.
+- `/` — hero with the Voyager Golden Record quote and project cards.
 - `/habits` — add, edit, and delete habits; one 52-week heatmap per habit; click any day to toggle it, or use the arrow keys once a cell has focus; current and longest streak per habit. An optional **weekly goal** (positive integer, set in Edit) shows `X/Y this week` — completions in the rolling 7 days ending today — and is absent when unset; localStorage-only, not a Supabase field.
 - `/mood` — one of five ordered moods per local day, over the same 52-week heatmap. Pick today or click any past day; clearing a day removes the entry. An optional plain-text **note** can be added per day from the picker ("Save note"), persists across picker reopens, shows in the today summary and heatmap hover label, and survives backup/restore.
 - Blog — `/blog` lists published posts: markdown files in `src/content/blog/` in local mode (`draft: true` hides a post); in Supabase mode the `posts` table is the source and the list renders live, so saving in the account dashboard publishes instantly (see [Account dashboard](#account-dashboard-supabase-mode)).
@@ -20,9 +20,10 @@ burnt-amber accent, and a light theme (`#fafafa`) one click away in the header (
 choice persists in `localStorage`). Type is the system font stack. The header is a 56px
 sticky bar holding a Blog link, an Account hamburger menu, and the theme toggle: on the home page
 it hides at the top and slides back in on scroll or hover, while every other page keeps
-it visible. The hero's Voyager graphic is theme-matched — neon wireframe on dark, flat
-amber drawing on light — rendered at full opacity, enlarged and tilted to fill the
-hero's right-hand whitespace.
+it visible. The home page's Voyager graphic is theme-matched — neon wireframe on dark,
+flat amber drawing on light — rendered at full opacity, anchored at the top and rotated
+so it sweeps the whole page behind the content, bleeding off the right edge (clipped
+sideways only, so the page never grows a horizontal scrollbar).
 All colour pairs live in `src/styles/global.css` and are checked for WCAG AA in both
 themes by `scripts/verify-contrast.ts`.
 
