@@ -24,7 +24,8 @@ it visible. The home page's Voyager graphic is theme-matched — neon wireframe 
 flat amber drawing on light — rendered at full opacity, anchored at the top, rotated
 30° and sized so the whole probe stays inside the first viewport (only the outer tip
 bleeds past the right edge, clipped sideways so the page never grows a horizontal
-scrollbar).
+scrollbar). Every text group — the home hero, page intros, article bodies — sits on
+its own raised surface card so copy never floats loose over the grid.
 All colour pairs live in `src/styles/global.css` and are checked for WCAG AA in both
 themes by `scripts/verify-contrast.ts`.
 
