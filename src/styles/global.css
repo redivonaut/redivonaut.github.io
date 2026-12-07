@@ -663,8 +663,8 @@
 .voyager-silhouette {
   position: absolute;
   top: 0;
-  right: 0;
-  height: clamp(820px, 170vh, 1600px);
+  right: 48px;
+  height: clamp(420px, 66vh, 620px);
   aspect-ratio: 952 / 1168;
   background-image: url('/voyager-amber.png');
   background-size: contain;
@@ -770,7 +770,7 @@
   }
 
   .voyager-silhouette {
-    height: clamp(420px, 70vh, 620px);
+    height: clamp(300px, 55vh, 460px);
     right: 0;
     top: 0;
     bottom: auto;

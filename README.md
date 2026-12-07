@@ -21,9 +21,10 @@ choice persists in `localStorage`). Type is the system font stack. The header is
 sticky bar holding a Blog link, an Account hamburger menu, and the theme toggle: on the home page
 it hides at the top and slides back in on scroll or hover, while every other page keeps
 it visible. The home page's Voyager graphic is theme-matched — neon wireframe on dark,
-flat amber drawing on light — rendered at full opacity, anchored at the top and rotated
-so it sweeps the whole page behind the content, bleeding off the right edge (clipped
-sideways only, so the page never grows a horizontal scrollbar).
+flat amber drawing on light — rendered at full opacity, anchored at the top, rotated
+30° and sized so the whole probe stays inside the first viewport (only the outer tip
+bleeds past the right edge, clipped sideways so the page never grows a horizontal
+scrollbar).
 All colour pairs live in `src/styles/global.css` and are checked for WCAG AA in both
 themes by `scripts/verify-contrast.ts`.
 
