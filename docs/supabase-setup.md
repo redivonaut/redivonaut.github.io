@@ -34,14 +34,17 @@ published rows (`draft = false`) are publicly readable because the blog is a
 public page; drafts and every write stay owner-only. Nothing in CI or the build
 applies this file.
 
-Re-running this file is always safe: the table uses `if not exists`, and every
-policy is dropped before it is created (`create policy` has no `if not exists`
-form). To change the owner address later, update the email everywhere in the
-file and run it again — the drops replace the old policies automatically.
+Re-running this file is safe: the table uses `if not exists`, and every policy
+is dropped before it is created (`create policy` has no `if not exists` form).
+To change the owner address later, update the email everywhere in the file and
+run it again — the drops replace the old policies automatically.
 
 The file also carries commented-out `drop table` lines for the habit and mood
 tables from the retired trackers. They are commented so re-applying the schema
 never destroys old history; uncomment them once you no longer need that data.
+While the tables remain, the schema revokes anon access and drops the old
+public-read policies on them, so retired tracker history cannot be read with the
+public anon key.
 
 ## 4. Configure the site
 

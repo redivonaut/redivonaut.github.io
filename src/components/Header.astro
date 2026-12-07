@@ -69,8 +69,8 @@ const { hideAtTop = false } = Astro.props;
     class="hidden md:hidden absolute top-full inset-x-0 bg-[var(--surface)] border-b border-[var(--hairline)]"
   >
     <nav class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-1 py-3 text-sm" aria-label="Mobile">
-      <a href="/admin" class="neu-button-quiet px-2 py-1.5">
-        Account
+      <a href="/admin" id="mobile-account-link" class="neu-button-quiet px-2 py-1.5">
+        Sign in
       </a>
       <a href="/blog" class="neu-button-quiet px-2 py-1.5">
         Blog
@@ -112,11 +112,14 @@ const { hideAtTop = false } = Astro.props;
   updateIcon();
 
   // The header link tracks the Supabase session so the label matches what the
-  // dashboard will show.
+  // dashboard will show. Desktop and mobile menus share the same behaviour.
   const accountLink = document.getElementById('account-link') as HTMLAnchorElement | null;
-  if (accountLink && isConfigured()) {
+  const mobileAccountLink = document.getElementById('mobile-account-link') as HTMLAnchorElement | null;
+  if (isConfigured()) {
     const renderAccount = (session: Session | null): void => {
-      accountLink.textContent = session ? 'Account' : 'Sign in';
+      const label = session ? 'Account' : 'Sign in';
+      if (accountLink) accountLink.textContent = label;
+      if (mobileAccountLink) mobileAccountLink.textContent = label;
     };
     getSession().then(renderAccount).catch(() => renderAccount(null));
     onAuthStateChange(renderAccount);

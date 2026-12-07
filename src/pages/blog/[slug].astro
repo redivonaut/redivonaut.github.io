@@ -29,7 +29,8 @@ const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
 
 const published = formatPostDate(post.data.pubDate);
-const updated = post.data.updatedDate ? formatPostDate(post.data.updatedDate) : null;
+const updatedDate = post.data.updatedDate;
+const updated = updatedDate ? formatPostDate(updatedDate) : null;
 const minutes = readingTime(post.body ?? '');
 ---
 
@@ -44,10 +45,10 @@ const minutes = readingTime(post.body ?? '');
         <time datetime={post.data.pubDate.toISOString()}>{published}</time>
         <span aria-hidden="true">·</span>
         <span>{minutes} min read</span>
-        {updated && (
+        {updated && updatedDate && (
           <>
             <span aria-hidden="true">·</span>
-            <span>Updated {updated}</span>
+            <time datetime={updatedDate.toISOString()}>Updated {updated}</time>
           </>
         )}
         {post.data.draft && (

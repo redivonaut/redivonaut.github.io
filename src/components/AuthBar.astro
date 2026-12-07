@@ -1,7 +1,7 @@
 ---
 /**
  * Sign-in surface for the owner dashboard.
- * - Unconfigured Supabase: local-mode notice, no network.
+ * - Unconfigured Supabase: sign-in-disabled notice, no network.
  * - Configured, signed out: magic-link email form.
  * - Signed in: owner email + sign out.
  */
@@ -26,7 +26,7 @@ const configured = isConfigured();
     >
       <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
     </svg>
-    <span>Local mode — sign-in is disabled until Supabase is configured.</span>
+    <span>Sign-in is disabled until Supabase is configured.</span>
   </p>
 
   <form id="auth-form" class={configured ? 'flex flex-col sm:flex-row gap-2 items-start sm:items-end' : 'hidden'}>

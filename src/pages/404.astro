@@ -52,10 +52,49 @@ const configured = isConfigured();
         ? (data[0] as PostRow)
         : null;
       if (post) {
-        document.title = `${post.title} • Redivonaut`;
-        document
-          .querySelector('meta[name="description"]')
-          ?.setAttribute('content', post.description);
+        const postUrl = window.location.href;
+        const pageTitle = `${post.title} • Redivonaut`;
+        document.title = pageTitle;
+
+        // The document was served as 404.html, so canonical/OG/Twitter still
+        // describe the 404 page. Point them at this post before anything else.
+        const setMeta = (selector: string, attribute: string, value: string): void => {
+          document.querySelector(selector)?.setAttribute(attribute, value);
+        };
+        setMeta('meta[name="description"]', 'content', post.description);
+        setMeta('link[rel="canonical"]', 'href', postUrl);
+        setMeta('meta[property="og:url"]', 'content', postUrl);
+        setMeta('meta[property="og:type"]', 'content', 'article');
+        setMeta('meta[property="og:title"]', 'content', pageTitle);
+        setMeta('meta[property="og:description"]', 'content', post.description);
+        setMeta('meta[name="twitter:title"]', 'content', pageTitle);
+        setMeta('meta[name="twitter:description"]', 'content', post.description);
+
+        const [olderResult, newerResult] = await Promise.all([
+          client
+            .from('posts')
+            .select('slug,title')
+            .eq('draft', false)
+            .lt('pub_date', post.pub_date)
+            .order('pub_date', { ascending: false })
+            .limit(1),
+          client
+            .from('posts')
+            .select('slug,title')
+            .eq('draft', false)
+            .gt('pub_date', post.pub_date)
+            .order('pub_date', { ascending: true })
+            .limit(1),
+        ]);
+        type AdjacentPost = { slug: string; title: string };
+        const older =
+          !olderResult.error && olderResult.data?.length
+            ? (olderResult.data[0] as AdjacentPost)
+            : null;
+        const newer =
+          !newerResult.error && newerResult.data?.length
+            ? (newerResult.data[0] as AdjacentPost)
+            : null;
 
         root.className = 'max-w-3xl py-12';
         root.textContent = '';
@@ -87,7 +126,8 @@ const configured = isConfigured();
           const updatedDivider = document.createElement('span');
           updatedDivider.setAttribute('aria-hidden', 'true');
           updatedDivider.textContent = '·';
-          const updated = document.createElement('span');
+          const updated = document.createElement('time');
+          updated.dateTime = post.updated_date;
           updated.textContent = `Updated ${formatPostDate(post.updated_date)}`;
           meta.append(updatedDivider, updated);
         }
@@ -123,6 +163,45 @@ const configured = isConfigured();
         article.append(body);
 
         root.append(back, header, article);
+
+        if (older || newer) {
+          const more = document.createElement('nav');
+          more.className = 'mt-6 grid gap-3 sm:grid-cols-2';
+          more.setAttribute('aria-label', 'More posts');
+
+          const postLink = (target: AdjacentPost, direction: 'older' | 'newer'): HTMLAnchorElement => {
+            const link = document.createElement('a');
+            link.href = `/blog/${target.slug}`;
+            link.className =
+              direction === 'newer'
+                ? 'surface-card group p-4 text-right transition-colors hover:border-[var(--accent)]'
+                : 'surface-card group p-4 transition-colors hover:border-[var(--accent)]';
+
+            const label = document.createElement('span');
+            label.className = 'text-xs ink-muted';
+            label.textContent = direction === 'older' ? '← Older' : 'Newer →';
+
+            const title = document.createElement('span');
+            title.className =
+              'mt-1 block text-sm font-medium ink group-hover:accent-text transition-colors';
+            title.textContent = target.title;
+
+            link.append(label, title);
+            return link;
+          };
+
+          if (older) {
+            more.append(postLink(older, 'older'));
+          } else {
+            const spacer = document.createElement('span');
+            spacer.className = 'hidden sm:block';
+            spacer.setAttribute('aria-hidden', 'true');
+            more.append(spacer);
+          }
+          if (newer) more.append(postLink(newer, 'newer'));
+
+          root.append(more);
+        }
       }
     }
   </script>

@@ -31,6 +31,30 @@ create extension if not exists pgcrypto;
 -- drop table if exists public.moods;
 -- drop table if exists public.habits;
 --
+-- Even while the tables stay in place, an earlier revision of this file granted
+-- anon SELECT and installed public-read policies on them. Grants and policies
+-- are additive, so revoke/drop them explicitly or the anon key can still read
+-- retired tracker history. The guard makes this a no-op once the tables are
+-- dropped.
+do $$
+begin
+  if to_regclass('public.habits') is not null then
+    revoke all on public.habits from anon;
+    drop policy if exists "habits are publicly readable" on public.habits;
+    alter table public.habits enable row level security;
+  end if;
+  if to_regclass('public.completions') is not null then
+    revoke all on public.completions from anon;
+    drop policy if exists "completions are publicly readable" on public.completions;
+    alter table public.completions enable row level security;
+  end if;
+  if to_regclass('public.moods') is not null then
+    revoke all on public.moods from anon;
+    drop policy if exists "moods are publicly readable" on public.moods;
+    alter table public.moods enable row level security;
+  end if;
+end $$;
+--
 -- ----------------------------------------------------------------------------
 -- Blog posts (admin-authored; read live by the blog after publish)
 -- ----------------------------------------------------------------------------
@@ -77,7 +101,7 @@ drop policy if exists "owner reads and writes posts" on public.posts;
 --
 create policy "published posts are publicly readable"
   on public.posts for select
-  to anon
+  to anon, authenticated
   using (not draft);
 --
 create policy "owner reads and writes posts"

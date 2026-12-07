@@ -32,7 +32,7 @@ const posts = configured
         <p id="blog-live-status" class="text-sm ink-muted">Loading posts…</p>
         <ul
           id="blog-live-list"
-          class="hidden surface-card divide-y divide-[var(--hairline)]"
+          class="hidden overflow-hidden surface-card divide-y divide-[var(--hairline)]"
         ></ul>
       </div>
     ) : posts.length === 0 ? (
@@ -43,7 +43,7 @@ const posts = configured
         </a>
       </div>
     ) : (
-      <ul class="surface-card divide-y divide-[var(--hairline)]">
+      <ul class="overflow-hidden surface-card divide-y divide-[var(--hairline)]">
         {posts.map((post) => (
           <li>
             <a

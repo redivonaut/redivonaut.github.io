@@ -34,6 +34,16 @@ check('reading time ignores fenced code', () => {
   assert.equal(readingTime(body), 1);
 });
 
+check('reading time ignores tilde fenced code', () => {
+  const body = 'One sentence.\n\n~~~\n' + 'code '.repeat(500) + '\n~~~';
+  assert.equal(readingTime(body), 1);
+});
+
+check('reading time does not count list markers as words', () => {
+  assert.equal(readingTime('- item\n'.repeat(400)), 2);
+  assert.equal(readingTime('1. item\n'.repeat(400)), 2);
+});
+
 check('reading time counts link labels, not URLs', () => {
   const body = `[${'label '.repeat(199)}](https://example.com/${'path/'.repeat(300)})`;
   assert.equal(readingTime(body), 1);

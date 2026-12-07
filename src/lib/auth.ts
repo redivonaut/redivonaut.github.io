@@ -2,7 +2,7 @@
  * Owner authentication, dormant until Supabase is configured.
  *
  * Every function is a no-op (or a clear error) when PUBLIC_SUPABASE_* is unset,
- * so the local-first build never touches the network.
+ * so the unconfigured build never touches the network.
  */
 import type { Session } from '@supabase/supabase-js';
 import { getSupabase } from './supabase.ts';

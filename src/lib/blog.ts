@@ -19,9 +19,12 @@ export function toLocalDateKey(date: Date = new Date()): string {
  */
 export function readingTime(markdown: string): number {
   const words = markdown
-    .replace(/```[\s\S]*?```/g, ' ')
+    // Fenced code: backticks or tildes, three or more, closed by the same run.
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    // Leading block markers (headings, bullets, ordered lists) are not words.
+    .replace(/^[ \t]*(?:#{1,6}|[-*+]|\d+[.)])[ \t]+/gm, ' ')
     .replace(/[#>*_`~|]/g, ' ')
     .split(/\s+/)
     .filter(Boolean).length;
