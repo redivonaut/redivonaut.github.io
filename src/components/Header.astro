@@ -20,21 +20,41 @@ const { hideAtTop = false } = Astro.props;
     </a>
 
     <div class="flex items-center gap-3">
-      <!-- Account surface: always visible; the client script swaps the label
-           to Account when a Supabase session exists. -->
-      <a
-        id="account-link"
-        href="/admin"
-        class="neu-button-quiet px-2.5 py-1.5 text-sm"
-      >
-        Sign in
-      </a>
-
       <nav class="hidden md:flex items-center gap-6 text-sm" aria-label="Primary">
         <a href="/blog" class="ink-soft hover:ink transition-colors py-1.5">
           Blog
         </a>
       </nav>
+
+      <!-- Account surface: hamburger opens a dedicated menu; the client
+           script swaps the label to Account when a Supabase session exists. -->
+      <div class="relative hidden md:block">
+        <button
+          id="account-menu-toggle"
+          class="icon-button"
+          aria-label="Account menu"
+          aria-haspopup="menu"
+          aria-expanded="false"
+        >
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div
+          id="account-menu"
+          class="hidden absolute right-0 top-full mt-2 w-40 rounded-[var(--radius)] border border-[var(--hairline)] bg-[var(--surface)] shadow-lg p-1.5"
+          role="menu"
+        >
+          <a
+            id="account-link"
+            href="/admin"
+            class="block rounded-[calc(var(--radius)*0.6)] px-2.5 py-1.5 text-sm ink-soft hover:ink transition-colors"
+            role="menuitem"
+          >
+            Sign in
+          </a>
+        </div>
+      </div>
 
       <div class="h-4 w-px bg-[var(--hairline)] hidden md:block" />
 
@@ -114,8 +134,31 @@ const { hideAtTop = false } = Astro.props;
 
   updateIcon();
 
-  // Account link is always visible; with Supabase configured it tracks the
-  // session so the label matches what the dashboard will show.
+  // Account menu: the hamburger toggles a small dropdown; closes on outside
+  // click or Escape.
+  const accountToggle = document.getElementById('account-menu-toggle');
+  const accountMenu = document.getElementById('account-menu');
+
+  function setAccountMenu(open: boolean) {
+    accountMenu?.classList.toggle('hidden', !open);
+    accountToggle?.setAttribute('aria-expanded', String(open));
+  }
+
+  accountToggle?.addEventListener('click', () => {
+    setAccountMenu(accountMenu?.classList.contains('hidden') ?? true);
+  });
+  document.addEventListener('click', (e) => {
+    if (!accountMenu || accountMenu.classList.contains('hidden')) return;
+    const target = e.target as Node;
+    if (accountMenu.contains(target) || accountToggle?.contains(target)) return;
+    setAccountMenu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setAccountMenu(false);
+  });
+
+  // The menu link tracks the Supabase session so the label matches what the
+  // dashboard will show.
   const accountLink = document.getElementById('account-link') as HTMLAnchorElement | null;
   if (accountLink && isConfigured()) {
     const renderAccount = (session: Session | null): void => {

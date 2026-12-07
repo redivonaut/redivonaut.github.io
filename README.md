@@ -18,7 +18,7 @@ Data lives in `localStorage` by default. No account, no network, no backend.
 The site is dark-first: a near-black `#02040a` page under a 40px blueprint grid, a
 burnt-amber accent, and a light theme (`#fafafa`) one click away in the header (the
 choice persists in `localStorage`). Type is the system font stack. The header is a 56px
-sticky bar holding the account link, a Blog link, and the theme toggle: on the home page
+sticky bar holding a Blog link, an Account hamburger menu, and the theme toggle: on the home page
 it hides at the top and slides back in on scroll or hover, while every other page keeps
 it visible. The hero's Voyager graphic is theme-matched — neon wireframe on dark, flat
 amber drawing on light — rendered at full opacity, enlarged and tilted to fill the
