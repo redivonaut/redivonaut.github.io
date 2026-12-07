@@ -1,5 +1,25 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+const projects = [
+  {
+    name: 'Metem',
+    description:
+      'Discord-first raid-night autopilot bot for 8-person FFXIV statics. Voice-channel attendance scanning, slash commands only, zero officer work on raid night. Planning stage.',
+    href: 'https://github.com/redivonaut/metem',
+  },
+  {
+    name: 'Dalamud Dev CLI',
+    description: 'CLI tool for Dalamud plugin development: scaffold, build, watch, deploy, validate.',
+    href: 'https://github.com/redivonaut/dalamud-dev-cli',
+  },
+  {
+    name: 'Cart Rate',
+    description:
+      'Browser extension showing unit prices ($/100g) on Canadian grocery product pages with cross-store price comparison.',
+    href: 'https://github.com/redivonaut/cart-rate',
+  },
+];
 ---
 
 <Layout
@@ -17,6 +37,36 @@ import Layout from '../layouts/Layout.astro';
     </div>
 
     <div class="voyager-silhouette" aria-hidden="true"></div>
+  </section>
+
+  <!-- Projects -->
+  <section class="section" id="projects">
+    <div class="container-site">
+      <p class="text-xs font-medium uppercase tracking-[0.18em] accent-text">Projects</p>
+      <h2 class="mt-2 text-2xl font-semibold ink">Things I'm building</h2>
+      <p class="mt-3 max-w-xl text-sm leading-relaxed ink-soft">
+        A few projects I've been working on. Source and details on GitHub.
+      </p>
+
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        {projects.map((project) => (
+          <article class="surface-card flex h-full flex-col p-5 sm:p-6">
+            <h3 class="text-lg font-semibold ink">{project.name}</h3>
+            <p class="mt-3 text-sm leading-relaxed ink-soft">{project.description}</p>
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="neu-button mt-5"
+              aria-label={`View on GitHub: ${project.name}`}
+            >
+              View on GitHub
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
   </section>
 
   <!-- Writing -->
