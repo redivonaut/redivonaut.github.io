@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 /* Text tiers as real utilities so `hover:ink` and friends work. */
@@ -25,60 +25,78 @@
 :root {
   color-scheme: light;
 
-  /* Generated palette: gunmetal/silver neutrals, pacific-cyan accent. */
-  --surface: #e4e6e7;        /* gunmetal-100 */
-  --surface-raised: #e9eaeb; /* gunmetal-100/50 blend */
-  --surface-sunken: #d9dcde; /* gunmetal-100/200 blend */
+  /* Redesign palette: near-white paper neutrals, burnt-amber accent.
+     Light-mode accent is darkened (#b45309) so it clears 4.5:1 on --surface. */
+  --surface: #fafafa;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f3f4f6;
 
-  --ink: #181a1b;       /* gunmetal-900 */
-  --ink-soft: #303436;  /* gunmetal-800 */
-  --ink-muted: #494e50; /* gunmetal-700 */
-  --accent: #3a585f;    /* pacific-cyan-700 */
+  --ink: #1a1a1a;
+  --ink-soft: #374151;
+  --ink-muted: #4b5563;
+  --accent: #b45309;
+  --accent-hover: #92400e;
   --danger: #b3261e;
   --success: #166534;
 
   --shadow-light: #ffffff;
-  --shadow-dark: #afb4b6; /* gunmetal-300 */
-  --shadow-raised: 0 2px 5px var(--shadow-dark);
+  --shadow-dark: #d4d4d4;
+  --shadow-raised: 0 1px 2px var(--shadow-dark);
   --shadow-raised-sm: 0 1px 2px var(--shadow-dark);
   --shadow-inset: inset 0 1px 2px var(--shadow-dark), inset 0 -1px 0 var(--shadow-light);
 
-  --hairline: #c9cdcf;   /* gunmetal-200 */
-  --heat-empty: #c9cdcf; /* gunmetal-200 */
+  --hairline: #d4d4d4;
+  --heat-empty: #c9cdcf;
   --heat-edge: rgb(0 0 0 / 0.45);
-  --focus-ring: #3a585f; /* pacific-cyan-700 */
+  --focus-ring: #b45309;
+  --grid-color: rgba(0, 0, 0, 0.12);
+
+  /* Grid + rhythm tokens (40px blueprint grid behind every page). */
+  --radius: 8px;
+  --rhythm: 1.5rem;
+  --max-width: 920px;
+  --header-height: 56px;
 }
 
 .dark {
   color-scheme: dark;
 
-  --surface: #181a1b;        /* gunmetal-900 */
-  --surface-raised: #242728; /* gunmetal-800/900 blend */
-  --surface-sunken: #111213; /* gunmetal-950 */
+  --surface: #02040a;
+  --surface-raised: #0a0d14;
+  --surface-sunken: #0f151e;
 
-  --ink: #f2f2f3;       /* gunmetal-50 */
-  --ink-soft: #c9cdcf;  /* gunmetal-200 */
-  --ink-muted: #afb4b6; /* gunmetal-300 */
-  --accent: #a0bec5;    /* pacific-cyan-300 */
+  --ink: #e8eaf0;
+  --ink-soft: #b9c0cd;
+  --ink-muted: #7a8294;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
   --danger: #ffb4ab;
   --success: #7ee2a8;
 
-  --shadow-light: #494e50; /* gunmetal-700 */
-  --shadow-dark: #111213;  /* gunmetal-950 */
-  --shadow-raised: 0 3px 8px var(--shadow-dark);
+  --shadow-light: #1c2533;
+  --shadow-dark: #000000;
+  --shadow-raised: 0 2px 8px var(--shadow-dark);
   --shadow-raised-sm: 0 1px 3px var(--shadow-dark);
   --shadow-inset: inset 0 1px 3px var(--shadow-dark), inset 0 -1px 0 var(--shadow-light);
 
-  --hairline: #494e50;     /* gunmetal-700 */
-  --heat-empty: #29343d;   /* blue-slate-800 */
+  --hairline: #1c2533;
+  --heat-empty: #29343d;
   --heat-edge: rgb(255 255 255 / 0.5);
-  --focus-ring: #a0bec5;   /* pacific-cyan-300 */
+  --focus-ring: #f59e0b;
+  --grid-color: rgba(30, 58, 138, 0.14);
 }
 
 @layer base {
   body {
     background-color: var(--surface);
+    /* 40px blueprint grid: two overlapping 1px gradients on the page bg. */
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 40px 40px;
     color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   /* Type rhythm: balanced headings, no orphans in prose. */
@@ -106,13 +124,13 @@
   .surface-card {
     background-color: var(--surface-raised);
     border: 1px solid var(--hairline);
-    box-shadow: var(--shadow-raised);
-    border-radius: 0.875rem;
+    box-shadow: var(--shadow-raised-sm);
+    border-radius: var(--radius);
   }
 
   .surface-bar {
     background-color: var(--surface);
-    box-shadow: 0 10px 18px -16px var(--shadow-dark);
+    border-bottom: 1px solid var(--hairline);
   }
 
   /* Mood cards: same low-contrast wash as habit cards, using the accent hue. */
@@ -188,29 +206,37 @@
   .prose > :first-child { margin-top: 0; }
   .prose > :last-child { margin-bottom: 0; }
 
-  /* Controls. */
+  /* Controls. Flat outlined buttons: hairline border, amber on hover. */
   .neu-button {
-    background-color: var(--surface-raised);
-    box-shadow: var(--shadow-raised-sm);
-    border-radius: 0.625rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.625rem 1.125rem;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    background: transparent;
     color: var(--ink);
-    transition: box-shadow 120ms ease, transform 120ms ease;
+    font-weight: 600;
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
   }
 
   .neu-button:hover {
-    background-color: var(--surface-sunken);
-    box-shadow: var(--shadow-raised);
+    border-color: var(--accent);
+    color: var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 6%, transparent);
   }
 
   .neu-button:active {
-    box-shadow: var(--shadow-inset);
     transform: translateY(1px);
   }
 
   .neu-button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
-    box-shadow: none;
   }
 
   .neu-button-quiet {
@@ -508,6 +534,292 @@
     box-shadow: var(--shadow-raised);
     border-radius: 0.75rem;
   }
+}
+
+/*
+ * ===== Redesign: header, hero, sections, project cards =====
+ *
+ * The 56px sticky header hides at the top of the page and slides in on
+ * scroll or hover (prototype behaviour); focus-within keeps it reachable
+ * for keyboard users. The hero anchors to the 40px grid: content starts
+ * at x=40px, the Voyager graphic sits on the bottom-right grid corner.
+ */
+
+@layer components {
+.site-header {
+  height: var(--header-height);
+  transform: translateY(-100%);
+  transition: transform 0.3s ease-in-out;
+}
+
+.site-header.visible,
+.site-header.hovered,
+.site-header:focus-within {
+  transform: translateY(0);
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  transition: color 0.2s ease;
+}
+
+.brand-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.brand-mark:hover {
+  color: var(--accent);
+}
+
+.icon-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.icon-button:hover {
+  color: var(--accent);
+}
+
+.icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.section {
+  padding: calc(var(--rhythm) * 5) 24px;
+}
+
+.container-site {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.section-head {
+  margin-bottom: calc(var(--rhythm) * 2);
+}
+
+.section-head h2 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: calc(var(--rhythm) * 2);
+  margin-bottom: calc(var(--rhythm) * 0.5);
+  color: var(--ink);
+}
+
+.section-head p {
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - var(--header-height));
+  padding: 144px 0 calc(var(--rhythm) * 2);
+  text-align: left;
+  overflow: hidden;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  padding-left: 40px;
+  max-width: var(--max-width);
+  width: 100%;
+}
+
+.hero h1 {
+  font-size: clamp(5rem, 10vw, 8rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  margin: 0 0 40px;
+}
+
+.hero .tagline {
+  font-size: 1.125rem;
+  line-height: var(--rhythm);
+  color: var(--ink-muted);
+  max-width: 600px;
+  margin: 0 0 0.25rem;
+}
+
+.tagline-attrib {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  font-style: italic;
+  margin: 0;
+}
+
+.voyager-silhouette {
+  position: absolute;
+  right: 40px;
+  bottom: 40px;
+  width: 260px;
+  height: 260px;
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.voyager-silhouette img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.whitespace-filler {
+  position: absolute;
+  right: 40px;
+  top: 40%;
+  width: 160px;
+  height: 160px;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(circle, var(--accent) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(circle at 50% 50%, transparent 30%, black 70%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 30%, black 70%);
+}
+
+.projects-grid {
+  display: grid;
+  gap: calc(var(--rhythm) * 0.75);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.project-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.12);
+}
+
+.dark .project-card:hover {
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+}
+
+.project-media {
+  height: 160px;
+  background: var(--surface-sunken);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.project-media svg {
+  width: 40px;
+  height: 40px;
+}
+
+.project-body {
+  padding: calc(var(--rhythm) * 0.75);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-body h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: calc(var(--rhythm) * 0.25);
+  letter-spacing: -0.01em;
+  line-height: var(--rhythm);
+  color: var(--ink);
+}
+
+.project-body p {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  margin-bottom: auto;
+  line-height: var(--rhythm);
+}
+
+.project-footer {
+  margin-top: calc(var(--rhythm) * 0.5);
+}
+
+@media (max-width: 640px) {
+  :root, .dark {
+    --header-height: 48px;
+  }
+
+  .site-header {
+    height: 48px;
+  }
+
+  .hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: calc(var(--rhythm) * 1.5);
+  }
+
+  .hero {
+    padding: calc(var(--rhythm) * 4) 0 0;
+  }
+
+  .hero-content {
+    padding-left: 24px;
+  }
+
+  .voyager-silhouette {
+    width: 200px;
+    height: 200px;
+    opacity: 0.12;
+    right: 24px;
+    bottom: calc(var(--rhythm) * 1.5);
+  }
+
+  .whitespace-filler {
+    width: 120px;
+    height: 120px;
+    top: 35%;
+    right: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .icon-button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .icon-button svg {
+    width: 16px;
+    height: 16px;
+  }
+}
 }
 
 /* Custom utility for the habit tracker */

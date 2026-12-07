@@ -2,10 +2,18 @@
 export interface Props {}
 ---
 
-<footer class="py-8 border-t border-[var(--hairline)] transition-colors">
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-    <p class="text-xs ink-muted text-center">
-      Redivonaut · Built with Astro & Tailwind
+<footer class="border-t border-[var(--hairline)] transition-colors">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <p class="text-xs ink-muted">
+      &copy; 2026 Redivonaut
     </p>
+    <a
+      href="https://github.com/redivonaut"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-xs ink-muted hover:accent-text transition-colors py-1.5"
+    >
+      GitHub
+    </a>
   </div>
 </footer>

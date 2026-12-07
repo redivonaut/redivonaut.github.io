@@ -8,9 +8,11 @@ export interface Props {
   description?: string;
   type?: string;
   image?: string;
+  /** Drop the centered content column (full-bleed hero pages manage their own). */
+  bleed?: boolean;
 }
 
-const { title, description, type = 'website', image } = Astro.props;
+const { title, description, type = 'website', image, bleed = false } = Astro.props;
 
 const siteName = 'Redivonaut';
 const pageTitle = title ? `${title} • ${siteName}` : siteName;
@@ -25,9 +27,6 @@ const twitterCard = ogImage ? 'summary_large_image' : 'summary';
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,12 +53,12 @@ const twitterCard = ogImage ? 'summary_large_image' : 'summary';
     <meta name="twitter:description" content={pageDesc} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
 
-    <!-- Theme preflash prevention -->
+    <!-- Theme preflash prevention. The redesign is dark-first: dark unless
+         the visitor explicitly chose light. -->
     <script is:inline>
       (function() {
         const saved = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (saved === 'dark' || (!saved && prefersDark)) {
+        if (saved !== 'light') {
           document.documentElement.classList.add('dark');
         }
       })();
@@ -83,7 +82,7 @@ const twitterCard = ogImage ? 'summary_large_image' : 'summary';
   </head>
   <body class="antialiased transition-colors">
     <Header />
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[calc(100vh-240px)]">
+    <main class={bleed ? 'min-h-[calc(100vh-240px)]' : 'max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[calc(100vh-240px)]'}>
       <slot />
     </main>
     <Footer />

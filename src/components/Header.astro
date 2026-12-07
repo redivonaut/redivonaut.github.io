@@ -2,87 +2,93 @@
 export interface Props {}
 ---
 
-<header class="surface-bar sticky top-0 z-50 transition-colors">
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex justify-between items-center h-14">
-      <!-- Logo -->
-      <a href="/" class="text-sm font-medium ink hover:accent-text transition-colors">
-        Redivonaut
-      </a>
+<header class="site-header surface-bar sticky top-0 z-50">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-3">
+    <!-- Brand mark -->
+    <a href="/" class="brand-mark" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="12" cy="10" r="6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M12 16 L12 10 M9 13 L15 13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="12" cy="10" r="2" fill="currentColor" />
+        <circle cx="12" cy="4" r="1.5" fill="currentColor" opacity="0.7" />
+      </svg>
+    </a>
 
-      <div class="flex items-center gap-3">
-        <nav class="hidden md:flex items-center gap-6 text-sm" aria-label="Primary">
-          <a href="/" class="ink-soft hover:ink transition-colors">
-            Home
-          </a>
-          <a href="/habits" class="ink-soft hover:ink transition-colors">
-            Habits
-          </a>
-          <a href="/mood" class="ink-soft hover:ink transition-colors">
-            Mood
-          </a>
-          <a href="/blog" class="ink-soft hover:ink transition-colors">
-            Blog
-          </a>
-        </nav>
-
-        <!-- Account surface: hidden until the client script confirms Supabase
-             is configured, then shows Sign in (or Account when signed in). -->
-        <a
-          id="account-link"
-          href="/admin"
-          class="neu-button-quiet hidden px-2.5 py-1.5 text-sm"
-        >
-          Sign in
-        </a>
-
-        <div class="h-4 w-px bg-[var(--hairline)] hidden md:block" />
-
-        <button
-          id="theme-toggle"
-          class="neu-button-quiet p-1.5"
-          aria-label="Toggle dark mode"
-          aria-pressed="false"
-        >
-          <svg id="theme-icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-          <svg id="theme-icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-          </svg>
-        </button>
-
-        <button
-          id="mobile-menu-toggle"
-          class="neu-button-quiet md:hidden p-1.5"
-          aria-label="Open menu"
-          aria-expanded="false"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile nav -->
-    <div id="mobile-menu" class="hidden md:hidden pb-4">
-      <nav class="flex flex-col gap-1 pt-2 text-sm" aria-label="Mobile">
-        <a href="/" class="neu-button-quiet px-2 py-1.5">
+    <div class="flex items-center gap-3">
+      <nav class="hidden md:flex items-center gap-6 text-sm" aria-label="Primary">
+        <a href="/" class="ink-soft hover:ink transition-colors py-1.5">
           Home
         </a>
-        <a href="/habits" class="neu-button-quiet px-2 py-1.5">
+        <a href="/habits" class="ink-soft hover:ink transition-colors py-1.5">
           Habits
         </a>
-        <a href="/mood" class="neu-button-quiet px-2 py-1.5">
+        <a href="/mood" class="ink-soft hover:ink transition-colors py-1.5">
           Mood
         </a>
-        <a href="/blog" class="neu-button-quiet px-2 py-1.5">
+        <a href="/blog" class="ink-soft hover:ink transition-colors py-1.5">
           Blog
         </a>
       </nav>
+
+      <!-- Account surface: hidden until the client script confirms Supabase
+           is configured, then shows Sign in (or Account when signed in). -->
+      <a
+        id="account-link"
+        href="/admin"
+        class="neu-button-quiet hidden px-2.5 py-1.5 text-sm"
+      >
+        Sign in
+      </a>
+
+      <div class="h-4 w-px bg-[var(--hairline)] hidden md:block" />
+
+      <button
+        id="theme-toggle"
+        class="icon-button"
+        aria-label="Toggle dark mode"
+        aria-pressed="false"
+      >
+        <svg id="theme-icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="theme-icon-sun" class="hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+
+      <button
+        id="mobile-menu-toggle"
+        class="icon-button md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+      >
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
     </div>
+  </div>
+
+  <!-- Mobile nav: drops out of the 56px header bar as an opaque sheet -->
+  <div
+    id="mobile-menu"
+    class="hidden md:hidden absolute top-full inset-x-0 bg-[var(--surface)] border-b border-[var(--hairline)]"
+  >
+    <nav class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-1 py-3 text-sm" aria-label="Mobile">
+      <a href="/" class="neu-button-quiet px-2 py-1.5">
+        Home
+      </a>
+      <a href="/habits" class="neu-button-quiet px-2 py-1.5">
+        Habits
+      </a>
+      <a href="/mood" class="neu-button-quiet px-2 py-1.5">
+        Mood
+      </a>
+      <a href="/blog" class="neu-button-quiet px-2 py-1.5">
+        Blog
+      </a>
+    </nav>
   </div>
 </header>
 
@@ -90,6 +96,7 @@ export interface Props {}
   import { getSession, isConfigured, onAuthStateChange } from '../lib/auth.ts';
   import type { Session } from '@supabase/supabase-js';
 
+  const header = document.querySelector('header');
   const toggle = document.getElementById('theme-toggle');
   const moonIcon = document.getElementById('theme-icon-moon');
   const sunIcon = document.getElementById('theme-icon-sun');
@@ -129,8 +136,34 @@ export interface Props {}
     onAuthStateChange(renderAccount);
   }
 
+  // Header show/hide: hidden at the top of the page, slides in on scroll or
+  // hover (and whenever the mobile menu is open).
   const menuToggle = document.getElementById('mobile-menu-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
+
+  let ticking = false;
+  let isHovered = false;
+
+  function updateHeader() {
+    if (!header) return;
+    const menuOpen = !!mobileMenu && !mobileMenu.classList.contains('hidden');
+    const show = isHovered || window.scrollY > 0 || menuOpen;
+    header.classList.toggle('visible', show);
+    header.classList.toggle('hovered', show);
+    ticking = false;
+  }
+
+  if (header) {
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => { updateHeader(); });
+        ticking = true;
+      }
+    });
+    header.addEventListener('mouseenter', () => { isHovered = true; updateHeader(); });
+    header.addEventListener('mouseleave', () => { isHovered = false; updateHeader(); });
+    updateHeader();
+  }
 
   menuToggle?.addEventListener('click', () => {
     const isOpen = !mobileMenu?.classList.contains('hidden');
@@ -142,6 +175,7 @@ export interface Props {}
       mobileMenu?.classList.remove('hidden');
       menuToggle.setAttribute('aria-expanded', 'true');
     }
+    updateHeader();
   });
 
   mobileMenu?.querySelectorAll('a').forEach((link) => {
@@ -149,6 +183,7 @@ export interface Props {}
       mobileMenu.classList.add('hidden');
       menuToggle?.setAttribute('aria-expanded', 'false');
       menuToggle?.focus();
+      updateHeader();
     });
   });
 </script>

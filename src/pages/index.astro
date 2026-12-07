@@ -4,108 +4,79 @@ import Layout from '../layouts/Layout.astro';
 const projects = [
   {
     title: 'Habit Tracker',
-    description: 'A quiet 52-week grid for keeping promises to yourself — streaks, local days, and optional sync.',
+    description: 'Track daily streaks over a 52-week grid. Works entirely in your browser.',
     link: '/habits',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>',
   },
   {
     title: 'Mood',
-    description: 'One mood a day on the same grid. A simple way to notice a pattern without giving your data away.',
+    description: 'Log how you feel each day and spot patterns over time.',
     link: '/mood',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0" /><path d="M9 9.5h.01M15 9.5h.01" /></svg>',
+  },
+  {
+    title: 'Notes',
+    description: 'Short posts on offline-first tracking, local dates, and small details.',
+    link: '/blog',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>',
   },
 ];
-
-const socials = [
-  { name: 'GitHub', url: 'https://github.com/redivonaut', icon: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg>' },
-];
-
 ---
+
 <Layout
   title="Home"
   description="Redivonaut — personal projects, notes, and small tools for daily progress."
+  bleed
 >
-  <!-- Hero -->
-  <section class="py-20 sm:py-28">
-    <div class="max-w-2xl">
-      <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight ink mb-4">
-        Hi, I'm <span class="accent-text">Redivonaut</span>.
-      </h1>
-      <p class="text-lg sm:text-xl ink-soft mb-3 max-w-xl">
-        I build small tools for everyday progress — habit streaks, a mood log, and notes on making them work offline.
-      </p>
-      <p class="text-sm ink-soft mb-8 max-w-xl">
-        Everything here runs in your browser by default. No account, no tracking, no setup.
-      </p>
-      <div class="flex items-center gap-6">
-        <a href="#projects" class="text-sm font-medium ink hover:accent-text transition-colors">
-          What I'm building
-        </a>
-        <a href="/blog" class="text-sm font-medium ink-soft hover:accent-text transition-colors">
-          Notes
-        </a>
-      </div>
-
-      <!-- Social links -->
-      <div class="mt-10 flex gap-4">
-        {socials.map((s) => (
-          <a
-            href={s.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="ink-muted hover:ink transition-colors"
-            aria-label={s.name}
-            set:html={s.icon}
-          />
-        ))}
-      </div>
-      <p class="mt-4 text-xs ink-muted">
-        Most of my work lives on GitHub — come say hello.
-      </p>
+  <!-- Hero: name anchored to the first grid line, Voyager on the bottom-right corner -->
+  <section class="hero" id="content">
+    <div class="hero-content">
+      <h1>redivonaut</h1>
+      <p class="tagline">"We are attempting to survive our time so we may live into yours."</p>
+      <p class="tagline-attrib">— Jimmy Carter, <em>Voyager Golden Record</em> (1977)</p>
     </div>
+
+    <div class="voyager-silhouette" aria-hidden="true">
+      <img src="/voyager-cyberpunk.png" alt="" width="260" height="260" />
+    </div>
+
+    <div class="whitespace-filler" aria-hidden="true"></div>
   </section>
 
   <!-- Projects -->
-  <section id="projects" class="py-12 border-t border-[var(--hairline)]">
-    <h2 class="text-sm font-medium ink-muted uppercase tracking-wider mb-6">
-      Projects
-    </h2>
-    <div class="space-y-4">
-      {projects.map((p) => (
-        <a
-          href={p.link}
-          class="group block py-4 border-b border-[var(--hairline)] last:border-0"
-        >
-          <h3 class="text-base font-medium ink group-hover:accent-text transition-colors">
-            {p.title}
-          </h3>
-          <p class="mt-1 text-sm ink-soft">{p.description}</p>
-        </a>
-      ))}
+  <section class="section" id="projects">
+    <div class="container-site">
+      <div class="section-head">
+        <h2>Projects</h2>
+        <p>Small tools for everyday progress. Everything runs in your browser by default — no account, no tracking, no setup.</p>
+      </div>
+      <div class="projects-grid">
+        {projects.map((p) => (
+          <article class="project-card">
+            <div class="project-media" aria-hidden="true" set:html={p.icon} />
+            <div class="project-body">
+              <h3>{p.title}</h3>
+              <p>{p.description}</p>
+              <div class="project-footer">
+                <a href={p.link} class="neu-button">Open</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 
   <!-- Now -->
-  <section class="py-12 border-t border-[var(--hairline)]">
-    <h2 class="text-sm font-medium ink-muted uppercase tracking-wider mb-6">
-      Now
-    </h2>
-    <p class="text-sm ink-soft max-w-2xl leading-relaxed">
-      Polishing the trackers, writing up what I learn about local-first data and colour contrast,
-      and shipping small improvements most weeks.
-    </p>
-  </section>
-
-  <!-- Writing -->
-  <section class="py-12 border-t border-[var(--hairline)]">
-    <h2 class="text-sm font-medium ink-muted uppercase tracking-wider mb-6">
-      Writing
-    </h2>
-    <a href="/blog" class="group block">
-      <h3 class="text-base font-medium ink group-hover:accent-text transition-colors">
-        Notes from the build
-      </h3>
-      <p class="mt-1 text-sm ink-soft">
-        Short posts on offline-first tracking, local dates, and the small details that make a tool pleasant to use.
+  <section class="section pt-0">
+    <div class="container-site">
+      <div class="section-head">
+        <h2>Now</h2>
+      </div>
+      <p class="text-sm ink-soft max-w-2xl leading-relaxed">
+        Polishing the trackers, writing up what I learn about local-first data and colour contrast,
+        and shipping small improvements most weeks.
       </p>
-    </a>
+    </div>
   </section>
 </Layout>

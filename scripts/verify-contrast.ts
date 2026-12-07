@@ -63,6 +63,12 @@ for (const theme of [
     assert.ok(ratio >= 3, `--focus-ring is ${ratio.toFixed(2)}:1`);
   });
 
+  // Hover states are interactive accents, not body text: 3:1 is the bar.
+  check(`${theme.name}: --accent-hover on surface >= 3:1`, () => {
+    const ratio = contrast(parseColor(token(theme.block, 'accent-hover')), surface);
+    assert.ok(ratio >= 3, `--accent-hover is ${ratio.toFixed(2)}:1`);
+  });
+
   // Arbitrary hex is now allowed, so sweep representative fills instead of
   // relying on the fixed palette alone. Each derived edge must stay >= 3:1
   // against the empty cell once composited over its own fill.

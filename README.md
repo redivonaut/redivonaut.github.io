@@ -4,7 +4,7 @@ Redivonaut is a personal site with a habit tracker that actually works offline. 
 
 ## What's here
 
-- `/` — short intro, what I'm building, a "now" note, and links to the projects below.
+- `/` — hero with the Voyager Golden Record quote, project cards, and a "now" note.
 - `/habits` — add, edit, and delete habits; one 52-week heatmap per habit; click any day to toggle it, or use the arrow keys once a cell has focus; current and longest streak per habit. An optional **weekly goal** (positive integer, set in Edit) shows `X/Y this week` — completions in the rolling 7 days ending today — and is absent when unset; localStorage-only, not a Supabase field.
 - `/mood` — one of five ordered moods per local day, over the same 52-week heatmap. Pick today or click any past day; clearing a day removes the entry. An optional plain-text **note** can be added per day from the picker ("Save note"), persists across picker reopens, shows in the today summary and heatmap hover label, and survives backup/restore.
 - Blog — `/blog` lists published posts: markdown files in `src/content/blog/` in local mode (`draft: true` hides a post); in Supabase mode the `posts` table is the source and the list renders live, so saving in the account dashboard publishes instantly (see [Account dashboard](#account-dashboard-supabase-mode)).
@@ -12,6 +12,15 @@ Redivonaut is a personal site with a habit tracker that actually works offline. 
 - The account dashboard has export/import controls for a JSON backup of the local tracker data.
 
 Data lives in `localStorage` by default. No account, no network, no backend.
+
+## Design
+
+The site is dark-first: a near-black `#02040a` page under a 40px blueprint grid, a
+burnt-amber accent, and a light theme (`#fafafa`) one click away in the header (the
+choice persists in `localStorage`). Type is the system font stack. The header is a 56px
+sticky bar that hides at the top of the page and slides back in on scroll or hover.
+All colour pairs live in `src/styles/global.css` and are checked for WCAG AA in both
+themes by `scripts/verify-contrast.ts`.
 
 ## Going live with Supabase
 
@@ -116,7 +125,7 @@ smoke-test UI changes, and hand off without committing unless asked.
 | `src/lib/markdown.ts` | Escape-first markdown subset renderer shared by the blog, the 404 post shim, and the editor preview. |
 | `src/lib/markdown-editor.ts` | Pure text operations for the editor toolbar: wrap selection, line prefixes, dividers. |
 | `src/components/` | `HabitList`, `HabitForm`, `AuthBar`, `DataTools`, `Header`, `Footer` — rendering and event wiring only. |
-| `src/styles/global.css` | Design tokens for both themes, neumorphic component classes, heatmap grid. The one place depth and colour live. |
+| `src/styles/global.css` | Design tokens for both themes, flat component classes, hero/section layout, heatmap grid. The one place colour lives. |
 | `supabase/schema.sql` | Tables, RLS, owner-email policy for habits, completions, moods, and posts. Not applied by any build. |
 | `docs/supabase-setup.md` | Manual Supabase setup, verification, and rollback. |
 
