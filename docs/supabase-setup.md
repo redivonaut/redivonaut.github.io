@@ -73,12 +73,6 @@ which fetches the post by slug.
 - **Deleting a row removes the post** from configured-mode blog and index; its
   URL falls back to a plain 404.
 
-### One-time migration of the original three posts
-
-The first posts were written as markdown. Run `supabase/migrate-blog-posts.sql`
-in the SQL editor once to bring them into `posts`; it is safe to re-run and
-skips slugs that already exist.
-
 ## 6. Verify
 
 1. With no session, `/habits` and `/mood` should show the sign-in prompt and no

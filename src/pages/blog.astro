@@ -18,7 +18,9 @@ const posts = configured
 
 <Layout title="Blog" description="Notes on software, productivity, and habit tracking.">
   <div class="max-w-3xl">
-    <h1 class="text-3xl font-semibold ink mb-6">Blog</h1>
+    <div class="surface-card p-4 mb-6">
+      <h1 class="text-3xl font-semibold ink">Blog</h1>
+    </div>
 
     {configured ? (
       <div>
@@ -28,7 +30,7 @@ const posts = configured
     ) : (
       <ul class="space-y-4">
         {posts.map((post) => (
-          <li class="py-4 border-b border-[var(--hairline)] last:border-0">
+          <li class="surface-card p-4">
             <a href={`/blog/${post.id}`} class="group block">
               <h2 class="text-base font-medium ink group-hover:accent-text transition-colors">
                 {post.data.title}
@@ -82,7 +84,7 @@ const posts = configured
         status.textContent = '';
         for (const row of data) {
           const item = document.createElement('li');
-          item.className = 'py-4 border-b border-[var(--hairline)] last:border-0';
+          item.className = 'surface-card p-4';
           const link = document.createElement('a');
           link.href = `/blog/${row.slug}`;
           link.className = 'group block';

@@ -24,7 +24,7 @@ it visible. The home page's Voyager graphic is theme-matched — neon wireframe 
 flat amber drawing on light — rendered at full opacity, anchored at the top, rotated
 30° and sized so the whole probe stays inside the first viewport (only the outer tip
 bleeds past the right edge, clipped sideways so the page never grows a horizontal
-scrollbar). Page intros (mood, habits) and article bodies sit on raised surface cards
+scrollbar). Page intros, blog teasers, and article bodies sit on raised surface cards
 so copy never floats loose over the grid.
 All colour pairs live in `src/styles/global.css` and are checked for WCAG AA in both
 themes by `scripts/verify-contrast.ts`.
@@ -80,8 +80,8 @@ The `posts` table is the blog's source in this mode, read live in the browser:
 Actions.** Post URLs for database-only slugs are rendered by the 404 page's client
 shim, which fetches the post by slug. Drafts preview inside the editor and stay
 hidden until you uncheck Draft. Without the env vars the dashboard reports itself
-disabled and the file-based workflow above is the source of truth. Full runbook,
-including migrating the git-tracked posts: [docs/supabase-setup.md](docs/supabase-setup.md).
+disabled and the file-based workflow above is the source of truth. Full runbook:
+[docs/supabase-setup.md](docs/supabase-setup.md).
 
 ## Checks
 
