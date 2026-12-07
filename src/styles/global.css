@@ -664,7 +664,7 @@
   position: absolute;
   top: 0;
   right: 64px;
-  height: clamp(460px, 76vh, 700px);
+  height: clamp(500px, 84vh, 780px);
   aspect-ratio: 952 / 1168;
   background-image: url('/voyager-amber.png');
   background-size: contain;
