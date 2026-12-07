@@ -14,6 +14,8 @@ export interface Props {
 
 const { title, description, type = 'website', image, bleed = false } = Astro.props;
 
+const isHome = Astro.url.pathname === '/';
+
 const siteName = 'Redivonaut';
 const pageTitle = title ? `${title} • ${siteName}` : siteName;
 const pageDesc = description ?? 'Redivonaut — a personal website for projects, thoughts, and habit tracking.';
@@ -81,7 +83,7 @@ const twitterCard = ogImage ? 'summary_large_image' : 'summary';
     </style>
   </head>
   <body class="antialiased transition-colors">
-    <Header />
+    <Header hideAtTop={isHome} />
     <main class={bleed ? 'min-h-[calc(100vh-240px)]' : 'max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[calc(100vh-240px)]'}>
       <slot />
     </main>

@@ -539,10 +539,10 @@
 /*
  * ===== Redesign: header, hero, sections, project cards =====
  *
- * The 56px sticky header hides at the top of the page and slides in on
- * scroll or hover (prototype behaviour); focus-within keeps it reachable
- * for keyboard users. The hero anchors to the 40px grid: content starts
- * at x=40px, the Voyager graphic sits on the bottom-right grid corner.
+ * The 56px sticky header hides at the top of the home page only and slides
+ * in on scroll or hover; on every other page it is always visible. The hero
+ * anchors to the 40px grid: content starts at x=40px, the Voyager graphic
+ * fills the right-hand whitespace.
  */
 
 @layer components {
@@ -611,25 +611,6 @@
   margin: 0 auto;
 }
 
-.section-head {
-  margin-bottom: calc(var(--rhythm) * 2);
-}
-
-.section-head h2 {
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: calc(var(--rhythm) * 2);
-  margin-bottom: calc(var(--rhythm) * 0.5);
-  color: var(--ink);
-}
-
-.section-head p {
-  color: var(--ink-muted);
-  font-size: 0.95rem;
-  margin: 0;
-}
-
 .hero {
   position: relative;
   width: 100%;
@@ -671,36 +652,27 @@
   margin: 0;
 }
 
+/* Voyager graphic fills the hero's right-hand whitespace. The art swaps
+ * with the theme — flat amber drawing on light, neon wireframe on dark —
+ * so each theme gets the variant its background suits. */
 .voyager-silhouette {
   position: absolute;
-  right: 40px;
-  bottom: 40px;
-  width: 260px;
-  height: 260px;
-  opacity: 0.35;
+  right: 24px;
+  bottom: 24px;
+  height: clamp(420px, 66vh, 680px);
+  aspect-ratio: 952 / 1168;
+  background-image: url('/voyager-amber.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.45;
   pointer-events: none;
   z-index: 0;
+  transform: rotate(8deg);
 }
 
-.voyager-silhouette img {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.whitespace-filler {
-  position: absolute;
-  right: 40px;
-  top: 40%;
-  width: 160px;
-  height: 160px;
-  opacity: 0.08;
-  pointer-events: none;
-  z-index: 0;
-  background-image: radial-gradient(circle, var(--accent) 1px, transparent 1px);
-  background-size: 16px 16px;
-  mask-image: radial-gradient(circle at 50% 50%, transparent 30%, black 70%);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 30%, black 70%);
+.dark .voyager-silhouette {
+  background-image: url('/voyager-cyberpunk.png');
 }
 
 .projects-grid {
@@ -794,18 +766,10 @@
   }
 
   .voyager-silhouette {
-    width: 200px;
-    height: 200px;
-    opacity: 0.12;
-    right: 24px;
-    bottom: calc(var(--rhythm) * 1.5);
-  }
-
-  .whitespace-filler {
-    width: 120px;
-    height: 120px;
-    top: 35%;
-    right: 24px;
+    height: clamp(260px, 40vh, 340px);
+    opacity: 0.25;
+    right: 12px;
+    bottom: 12px;
   }
 }
 

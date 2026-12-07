@@ -1,8 +1,13 @@
 ---
-export interface Props {}
+export interface Props {
+  /** Hide at the top of the page and slide in on scroll — home page only. */
+  hideAtTop?: boolean;
+}
+
+const { hideAtTop = false } = Astro.props;
 ---
 
-<header class="site-header surface-bar sticky top-0 z-50">
+<header class="site-header surface-bar sticky top-0 z-50" data-hide-at-top={hideAtTop ? 'true' : 'false'}>
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-3">
     <!-- Brand mark -->
     <a href="/" class="brand-mark" aria-label="Home">
@@ -144,10 +149,14 @@ export interface Props {}
   let ticking = false;
   let isHovered = false;
 
+  const hideAtTop = header?.dataset.hideAtTop === 'true';
+
   function updateHeader() {
     if (!header) return;
     const menuOpen = !!mobileMenu && !mobileMenu.classList.contains('hidden');
-    const show = isHovered || window.scrollY > 0 || menuOpen;
+    // Off the home page the header never hides; on / it stays hidden until
+    // the visitor scrolls, hovers, or opens the mobile menu.
+    const show = !hideAtTop || isHovered || window.scrollY > 0 || menuOpen;
     header.classList.toggle('visible', show);
     header.classList.toggle('hovered', show);
     ticking = false;

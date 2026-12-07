@@ -36,20 +36,12 @@ const projects = [
       <p class="tagline-attrib">— Jimmy Carter, <em>Voyager Golden Record</em> (1977)</p>
     </div>
 
-    <div class="voyager-silhouette" aria-hidden="true">
-      <img src="/voyager-cyberpunk.png" alt="" width="260" height="260" />
-    </div>
-
-    <div class="whitespace-filler" aria-hidden="true"></div>
+    <div class="voyager-silhouette" aria-hidden="true"></div>
   </section>
 
   <!-- Projects -->
   <section class="section" id="projects">
     <div class="container-site">
-      <div class="section-head">
-        <h2>Projects</h2>
-        <p>Small tools for everyday progress. Everything runs in your browser by default — no account, no tracking, no setup.</p>
-      </div>
       <div class="projects-grid">
         {projects.map((p) => (
           <article class="project-card">
@@ -67,16 +59,4 @@ const projects = [
     </div>
   </section>
 
-  <!-- Now -->
-  <section class="section pt-0">
-    <div class="container-site">
-      <div class="section-head">
-        <h2>Now</h2>
-      </div>
-      <p class="text-sm ink-soft max-w-2xl leading-relaxed">
-        Polishing the trackers, writing up what I learn about local-first data and colour contrast,
-        and shipping small improvements most weeks.
-      </p>
-    </div>
-  </section>
 </Layout>
