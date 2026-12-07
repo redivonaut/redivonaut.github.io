@@ -18,7 +18,7 @@ const { title, description, type = 'website', image, bleed = false, hideAtTop = 
 
 const siteName = 'Redivonaut';
 const pageTitle = title ? `${title} • ${siteName}` : siteName;
-const pageDesc = description ?? 'Redivonaut — a personal website for projects, thoughts, and habit tracking.';
+const pageDesc = description ?? 'Redivonaut — a personal website for notes, projects, and writing.';
 const siteOrigin = Astro.site?.origin ?? Astro.url.origin;
 const pageUrl = new URL(Astro.url.pathname, siteOrigin).toString();
 const ogImage = new URL(image || '/og-image.png', siteOrigin).toString();

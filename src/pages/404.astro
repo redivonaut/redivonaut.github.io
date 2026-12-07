@@ -25,7 +25,19 @@ const configured = isConfigured();
 {configured && (
   <script>
     import { getSupabase } from '../lib/supabase.ts';
+    import { formatPostDate, readingTime } from '../lib/blog.ts';
     import { renderMarkdown } from '../lib/markdown.ts';
+
+    interface PostRow {
+      slug: string;
+      title: string;
+      description: string;
+      pub_date: string;
+      updated_date: string | null;
+      tags: string[] | null;
+      draft: boolean;
+      body: string;
+    }
 
     // GitHub Pages serves this page for unknown paths. When Supabase owns the
     // blog, post pages are database-only between static builds, so render the
@@ -37,33 +49,80 @@ const configured = isConfigured();
       const slug = match[1] ?? '';
       const { data, error } = await client.from('posts').select('*').eq('slug', slug).limit(1);
       const post = !error && Array.isArray(data) && data.length > 0 && !data[0].draft
-        ? data[0]
+        ? (data[0] as PostRow)
         : null;
       if (post) {
-        document.title = `${post.title} · Redivonaut`;
+        document.title = `${post.title} • Redivonaut`;
+        document
+          .querySelector('meta[name="description"]')
+          ?.setAttribute('content', post.description);
+
         root.className = 'max-w-3xl py-12';
         root.textContent = '';
-        const article = document.createElement('article');
-        article.className = 'prose';
-        const heading = document.createElement('h1');
-        heading.className = 'text-3xl font-semibold ink mb-4';
-        heading.textContent = post.title;
+
+        const back = document.createElement('nav');
+        back.className = 'mb-5 text-sm';
+        back.setAttribute('aria-label', 'Breadcrumb');
+        const backLink = document.createElement('a');
+        backLink.href = '/blog';
+        backLink.className = 'ink-soft hover:accent-text transition-colors';
+        backLink.textContent = '← All posts';
+        back.append(backLink);
+
+        const header = document.createElement('header');
+        header.className = 'surface-card p-6 sm:p-8';
+
         const meta = document.createElement('div');
-        meta.className = 'flex items-center gap-2 mb-4';
+        meta.className = 'flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ink-muted';
         const time = document.createElement('time');
-        time.className = 'text-xs ink-muted';
         time.dateTime = post.pub_date;
-        time.textContent = new Date(`${post.pub_date}T00:00:00Z`).toLocaleDateString('en', {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-          timeZone: 'UTC',
-        });
-        meta.append(time);
+        time.textContent = formatPostDate(post.pub_date);
+        const divider = document.createElement('span');
+        divider.setAttribute('aria-hidden', 'true');
+        divider.textContent = '·';
+        const reading = document.createElement('span');
+        reading.textContent = `${readingTime(post.body ?? '')} min read`;
+        meta.append(time, divider, reading);
+        if (post.updated_date) {
+          const updatedDivider = document.createElement('span');
+          updatedDivider.setAttribute('aria-hidden', 'true');
+          updatedDivider.textContent = '·';
+          const updated = document.createElement('span');
+          updated.textContent = `Updated ${formatPostDate(post.updated_date)}`;
+          meta.append(updatedDivider, updated);
+        }
+
+        const heading = document.createElement('h1');
+        heading.className = 'mt-3 text-3xl sm:text-4xl font-semibold leading-tight ink';
+        heading.textContent = post.title;
+
+        const summary = document.createElement('p');
+        summary.className = 'mt-3 text-base leading-relaxed ink-soft';
+        summary.textContent = post.description;
+
+        header.append(meta, heading, summary);
+
+        if (post.tags && post.tags.length > 0) {
+          const tags = document.createElement('ul');
+          tags.className = 'mt-4 flex flex-wrap gap-1.5';
+          tags.setAttribute('aria-label', 'Tags');
+          for (const tag of post.tags) {
+            const chip = document.createElement('li');
+            chip.className = 'post-tag';
+            chip.textContent = tag;
+            tags.append(chip);
+          }
+          header.append(tags);
+        }
+
+        const article = document.createElement('article');
+        article.className = 'surface-card mt-6 p-6 sm:p-8';
         const body = document.createElement('div');
+        body.className = 'prose';
         body.innerHTML = renderMarkdown(post.body ?? '');
-        article.append(heading, meta, body);
-        root.append(article);
+        article.append(body);
+
+        root.append(back, header, article);
       }
     }
   </script>

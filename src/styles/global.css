@@ -46,8 +46,6 @@
   --shadow-inset: inset 0 1px 2px var(--shadow-dark), inset 0 -1px 0 var(--shadow-light);
 
   --hairline: #d4d4d4;
-  --heat-empty: #c9cdcf;
-  --heat-edge: rgb(0 0 0 / 0.45);
   --focus-ring: #b45309;
   --grid-color: rgba(0, 0, 0, 0.12);
 
@@ -80,8 +78,6 @@
   --shadow-inset: inset 0 1px 3px var(--shadow-dark), inset 0 -1px 0 var(--shadow-light);
 
   --hairline: #1c2533;
-  --heat-empty: #29343d;
-  --heat-edge: rgb(255 255 255 / 0.5);
   --focus-ring: #f59e0b;
   --grid-color: rgba(30, 58, 138, 0.14);
 }
@@ -111,12 +107,6 @@
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
-
-  /* Drag-painting must not select the habit name, streak, or labels. */
-  body.heatmap-painting,
-  body.heatmap-painting * {
-    user-select: none;
-  }
 }
 
 @layer components {
@@ -133,16 +123,12 @@
     border-bottom: 1px solid var(--hairline);
   }
 
-  /* Mood cards: same low-contrast wash as habit cards, using the accent hue. */
-  .accent-card {
-    background-color: color-mix(in srgb, var(--accent) 6%, var(--surface));
-  }
-
   /* Long-form article prose (blog). Tokens keep both themes compliant. */
   .prose {
     color: var(--ink-soft);
     line-height: 1.75;
     max-width: 68ch;
+    overflow-wrap: break-word;
   }
 
   .prose :where(h1, h2, h3, h4) {
@@ -155,6 +141,7 @@
   .prose :where(h2) { font-size: 1.5rem; margin: 2rem 0 0.75rem; }
   .prose :where(h3) { font-size: 1.25rem; margin: 1.5rem 0 0.5rem; }
   .prose :where(h4) { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+  .prose :where(h2, h3, h4) { scroll-margin-top: calc(var(--header-height) + 1rem); }
   .prose :where(p) { margin: 1rem 0; }
   .prose :where(strong) { color: var(--ink); }
 
@@ -265,7 +252,20 @@
 
   .neu-input::placeholder { color: var(--ink-muted); }
 
-  /* Local-only notice: a warning banner, not part of the add-habit form. */
+  /* Blog tag chips: quiet, pill-shaped metadata beside dates and read time. */
+  .post-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--hairline);
+    border-radius: 9999px;
+    background-color: var(--surface-sunken);
+    color: var(--ink-muted);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+  }
+
+  /* Local-only notice: a notice banner used by the account dashboard. */
   .local-warning {
     display: flex;
     align-items: flex-start;
@@ -278,266 +278,10 @@
     box-shadow: var(--shadow-raised-sm);
   }
 
-  /* Compact, real buttons for per-habit Edit / Delete actions. */
-  .habit-action {
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--ink-soft);
-    transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
-  }
-
-  .habit-action:hover {
-    color: var(--ink);
-    background-color: var(--surface-sunken);
-    box-shadow: 0 0 0 1px var(--hairline);
-  }
-
-  .habit-action--danger { color: var(--danger); }
-
-  .habit-action--danger:hover {
-    color: var(--danger);
-    background-color: var(--surface-sunken);
-    box-shadow: 0 0 0 1px var(--danger);
-  }
-
-  .habit-action:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    box-shadow: none;
-  }
-
-  /* The cog appears on hover; Edit/Delete live in a separate popover. */
-  .habit-actions {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    padding: 0.375rem;
-    margin: -0.375rem;
-  }
-
-  .habit-actions__toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.25rem;
-    opacity: 0;
-    transition: opacity 120ms ease;
-  }
-
-  .habit-actions:hover .habit-actions__toggle,
-  .habit-actions:focus-within .habit-actions__toggle {
-    opacity: 1;
-  }
-
-  .habit-actions__menu {
-    position: absolute;
-    right: calc(100% + 0.25rem);
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border: 1px solid var(--hairline);
-    border-radius: 0.5rem;
-    background-color: var(--surface-raised);
-    box-shadow: var(--shadow-raised-sm);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 120ms ease;
-  }
-
-  /* Bridge the small gap so moving from the cog to the menu keeps it open. */
-  .habit-actions__menu::before {
-    content: '';
-    position: absolute;
-    left: 100%;
-    top: 0;
-    width: 0.25rem;
-    height: 100%;
-  }
-
-  .habit-actions__menu.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
-
-  /* Native picker styled as another circle alongside the default swatches. */
-  .color-input-circle {
-    appearance: none;
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
-    border: 1px solid var(--hairline);
-    border-radius: 9999px;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .color-input-circle::-webkit-color-swatch-wrapper { padding: 0; }
-
-  .color-input-circle::-webkit-color-swatch {
-    border: 0;
-    border-radius: 9999px;
-  }
-
-  .color-input-circle::-moz-color-swatch {
-    border: 0;
-    border-radius: 9999px;
-  }
-
-  /* Heatmap: 52 columns x 7 rows, scrollable, current week in view. */
-  .heatmap {
-    display: flex;
-    gap: 0.5rem;
-    align-items: flex-start;
-    max-width: 100%;
-  }
-
-  .heatmap-gutter {
-    display: grid;
-    grid-template-rows: repeat(7, 16px);
-    gap: 4px;
-    padding-top: 18px;
-    flex: none;
-  }
-
-  .heatmap-gutter span {
-    font-size: 9px;
-    line-height: 16px;
-    color: var(--ink-muted);
-  }
-
-  .heatmap-scroll {
-    overflow-x: auto;
-    max-width: 100%;
-    padding-bottom: 2px;
-    /* Scrolling stays available by wheel, touch, and arrow keys; no bar. */
-    scrollbar-width: none;
-  }
-
-  .heatmap-scroll::-webkit-scrollbar {
-    display: none;
-  }
-
-  .heatmap-scroll.is-panning {
-    cursor: grabbing;
-    user-select: none;
-  }
-
-  .heatmap-inner {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .heatmap-months {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 16px;
-    gap: 4px;
-    height: 14px;
-  }
-
-  .heatmap-months span {
-    font-size: 9px;
-    line-height: 14px;
-    color: var(--ink-muted);
-    white-space: nowrap;
-    overflow: visible;
-  }
-
-  .heatmap-grid {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(7, 16px);
-    grid-auto-columns: 16px;
-    gap: 4px;
-  }
-
-  .heatmap-cell {
-    width: 16px;
-    height: 16px;
-    padding: 0;
-    border: 0;
-    border-radius: 4px;
-    background-color: var(--heat-empty);
-    cursor: pointer;
-  }
-
-  /* The inset edge carries the filled/empty distinction even in greyscale. */
-  .heatmap-cell[data-filled="true"] {
-    box-shadow: inset 0 0 0 1px var(--heat-edge);
-  }
-
-  .heatmap-cell.is-today {
-    outline: 1.5px solid var(--accent);
-    /* Draw inside the cell so the last column is not clipped by the scroller. */
-    outline-offset: -1.5px;
-  }
-
-  .heatmap-cell:disabled {
-    cursor: default;
-    opacity: 1;
-  }
-
-  /* Future days are inert placeholders: keep the grid shape, but recede. */
-  span.heatmap-cell {
-    cursor: default;
-  }
-
-  .heatmap-cell.is-future {
-    opacity: 0;
-  }
-
-  /* Styled heatmap tooltip: floating, fades + rises in. */
-  .heatmap-tooltip {
-    position: fixed;
-    z-index: 70;
-    max-width: 18rem;
-    padding: 0.4rem 0.6rem;
-    background-color: var(--surface-raised);
-    color: var(--ink);
-    border: 1px solid var(--hairline);
-    border-radius: 0.5rem;
-    box-shadow: var(--shadow-raised);
-    font-size: 0.75rem;
-    line-height: 1.35;
-    white-space: normal;
-    overflow-wrap: break-word;
-    pointer-events: none;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(4px) scale(0.98);
-    transform-origin: bottom center;
-    transition:
-      opacity 140ms ease,
-      transform 140ms ease,
-      visibility 140ms ease;
-  }
-  .heatmap-tooltip.is-visible {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
-  }
-
-  /* Day picker anchored to a heatmap cell. */
-  .mood-popover {
-    position: fixed;
-    z-index: 60;
-    min-width: 11rem;
-    padding: 0.75rem;
-    background-color: var(--surface-raised);
-    box-shadow: var(--shadow-raised);
-    border-radius: 0.75rem;
-  }
 }
 
 /*
- * ===== Redesign: header, hero, sections, project cards =====
+ * ===== Redesign: header, hero, sections =====
  *
  * The 56px sticky header hides at the top of the home page only and slides
  * in on scroll or hover; on every other page it is always visible. The hero
@@ -678,73 +422,6 @@
   background-image: url('/voyager-cyberpunk.png');
 }
 
-.projects-grid {
-  display: grid;
-  gap: calc(var(--rhythm) * 0.75);
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
-
-.project-card {
-  background: var(--surface-raised);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  overflow: hidden;
-  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-  display: flex;
-  flex-direction: column;
-}
-
-.project-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.12);
-}
-
-.dark .project-card:hover {
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
-}
-
-.project-media {
-  height: 160px;
-  background: var(--surface-sunken);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  border-bottom: 1px solid var(--hairline);
-}
-
-.project-media svg {
-  width: 40px;
-  height: 40px;
-}
-
-.project-body {
-  padding: calc(var(--rhythm) * 0.75);
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.project-body h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: calc(var(--rhythm) * 0.25);
-  letter-spacing: -0.01em;
-  line-height: var(--rhythm);
-  color: var(--ink);
-}
-
-.project-body p {
-  color: var(--ink-muted);
-  font-size: 0.85rem;
-  margin-bottom: auto;
-  line-height: var(--rhythm);
-}
-
-.project-footer {
-  margin-top: calc(var(--rhythm) * 0.5);
-}
 
 @media (max-width: 640px) {
   :root, .dark {
@@ -787,17 +464,6 @@
     height: 16px;
   }
 }
-}
-
-/* Custom utility for the habit tracker */
-@layer utilities {
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
 }
 
 /* Honour reduced motion globally: kill transitions, animations, smooth scroll. */

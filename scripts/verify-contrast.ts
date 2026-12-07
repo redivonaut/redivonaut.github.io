@@ -7,9 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { blendColor, composite, contrast, deriveEdge, parseColor } from '../src/lib/contrast.ts';
-import { HABIT_PALETTE } from '../src/lib/palette.ts';
-import { MOOD_LEVELS } from '../src/lib/moods.ts';
+import { contrast, parseColor } from '../src/lib/contrast.ts';
 
 const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
 
@@ -33,9 +31,6 @@ for (const theme of [
   { name: 'dark', block: block('.dark') },
 ]) {
   const surface = parseColor(token(theme.block, 'surface'));
-  const emptyToken = token(theme.block, 'heat-empty');
-  const heatEmpty = parseColor(emptyToken);
-  const edgeToken = token(theme.block, 'heat-edge');
 
   // Text does not sit on --surface alone: cards use --surface-raised and inputs
   // use --surface-sunken. Check each text token against all three so a change
@@ -68,33 +63,6 @@ for (const theme of [
     const ratio = contrast(parseColor(token(theme.block, 'accent-hover')), surface);
     assert.ok(ratio >= 3, `--accent-hover is ${ratio.toFixed(2)}:1`);
   });
-
-  // Arbitrary hex is now allowed, so sweep representative fills instead of
-  // relying on the fixed palette alone. Each derived edge must stay >= 3:1
-  // against the empty cell once composited over its own fill.
-  const sweptHex = [
-    '#000000', '#ffffff', '#111111', '#767676', '#cccccc',
-    '#00ff00', '#ff00ff', '#00ffff', '#123456', '#fedcba',
-    '#ffffff80', '#00000080', '#12345680',
-  ];
-  const fills = [
-    ...HABIT_PALETTE.map((colour) => ({ name: `habit ${colour.label}`, value: colour.value })),
-    ...MOOD_LEVELS.map((mood) => ({ name: `mood ${mood.label}`, value: mood.color })),
-    ...sweptHex.map((value) => ({ name: `sweep ${value}`, value })),
-  ];
-
-  for (const fill of fills) {
-    check(`${theme.name}: ${fill.name} (${fill.value}) derived edge on empty >= 3:1`, () => {
-      const painted = theme.name === 'light'
-        ? blendColor(fill.value, token(theme.block, 'surface-raised'), 0.85)
-        : fill.value;
-      const derived = deriveEdge(painted, edgeToken, emptyToken);
-      const effectiveFill = composite(parseColor(painted), heatEmpty);
-      const edge = composite(parseColor(derived), effectiveFill);
-      const ratio = contrast(edge, heatEmpty);
-      assert.ok(ratio >= 3, `${fill.name} edge is ${ratio.toFixed(2)}:1`);
-    });
-  }
 }
 
 let failed = 0;

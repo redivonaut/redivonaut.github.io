@@ -24,51 +24,14 @@ const { hideAtTop = false } = Astro.props;
         <a href="/blog" class="ink-soft hover:ink transition-colors py-1.5">
           Blog
         </a>
+        <a
+          id="account-link"
+          href="/admin"
+          class="ink-soft hover:ink transition-colors py-1.5"
+        >
+          Sign in
+        </a>
       </nav>
-
-      <!-- Account surface: hamburger opens a dedicated menu; the client
-           script swaps the label to Account when a Supabase session exists. -->
-      <div class="relative hidden md:block">
-        <button
-          id="account-menu-toggle"
-          class="icon-button"
-          aria-label="Account menu"
-          aria-haspopup="menu"
-          aria-expanded="false"
-        >
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-        <div
-          id="account-menu"
-          class="hidden absolute right-0 top-full mt-2 w-40 rounded-[var(--radius)] border border-[var(--hairline)] bg-[var(--surface)] shadow-lg p-1.5"
-          role="menu"
-        >
-          <a
-            id="account-link"
-            href="/admin"
-            class="block rounded-[calc(var(--radius)*0.6)] px-2.5 py-1.5 text-sm ink-soft hover:ink transition-colors"
-            role="menuitem"
-          >
-            Sign in
-          </a>
-          <a
-            href="/habits"
-            class="block rounded-[calc(var(--radius)*0.6)] px-2.5 py-1.5 text-sm ink-soft hover:ink transition-colors"
-            role="menuitem"
-          >
-            Habit
-          </a>
-          <a
-            href="/mood"
-            class="block rounded-[calc(var(--radius)*0.6)] px-2.5 py-1.5 text-sm ink-soft hover:ink transition-colors"
-            role="menuitem"
-          >
-            Mood
-          </a>
-        </div>
-      </div>
 
       <div class="h-4 w-px bg-[var(--hairline)] hidden md:block" />
 
@@ -109,12 +72,6 @@ const { hideAtTop = false } = Astro.props;
       <a href="/admin" class="neu-button-quiet px-2 py-1.5">
         Account
       </a>
-      <a href="/habits" class="neu-button-quiet px-2 py-1.5">
-        Habit
-      </a>
-      <a href="/mood" class="neu-button-quiet px-2 py-1.5">
-        Mood
-      </a>
       <a href="/blog" class="neu-button-quiet px-2 py-1.5">
         Blog
       </a>
@@ -130,6 +87,8 @@ const { hideAtTop = false } = Astro.props;
   const toggle = document.getElementById('theme-toggle');
   const moonIcon = document.getElementById('theme-icon-moon');
   const sunIcon = document.getElementById('theme-icon-sun');
+  const menuToggle = document.getElementById('mobile-menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
 
   function updateIcon() {
     const isDark = document.documentElement.classList.contains('dark');
@@ -148,44 +107,11 @@ const { hideAtTop = false } = Astro.props;
       localStorage.setItem('theme', 'dark');
     }
     updateIcon();
-    // Heatmap cell edges are derived from the active theme tokens.
-    document.dispatchEvent(new CustomEvent('theme-changed'));
   });
 
   updateIcon();
 
-  // Account menu: the hamburger toggles a small dropdown; closes on outside
-  // click or Escape.
-  const accountToggle = document.getElementById('account-menu-toggle');
-  const accountMenu = document.getElementById('account-menu');
-
-  function setAccountMenu(open: boolean) {
-    accountMenu?.classList.toggle('hidden', !open);
-    accountToggle?.setAttribute('aria-expanded', String(open));
-    // Opening or closing the dropdown changes whether the header may hide.
-    updateHeader();
-  }
-
-  accountToggle?.addEventListener('click', () => {
-    setAccountMenu(accountMenu?.classList.contains('hidden') ?? true);
-  });
-  document.addEventListener('click', (e) => {
-    if (!accountMenu || accountMenu.classList.contains('hidden')) return;
-    const target = e.target as Node;
-    if (accountMenu.contains(target) || accountToggle?.contains(target)) return;
-    setAccountMenu(false);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    setAccountMenu(false);
-    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
-      mobileMenu.classList.add('hidden');
-      menuToggle?.setAttribute('aria-expanded', 'false');
-      updateHeader();
-    }
-  });
-
-  // The menu link tracks the Supabase session so the label matches what the
+  // The header link tracks the Supabase session so the label matches what the
   // dashboard will show.
   const accountLink = document.getElementById('account-link') as HTMLAnchorElement | null;
   if (accountLink && isConfigured()) {
@@ -197,10 +123,7 @@ const { hideAtTop = false } = Astro.props;
   }
 
   // Header show/hide: hidden at the top of the page, slides in on scroll or
-  // hover (and whenever either menu is open).
-  const menuToggle = document.getElementById('mobile-menu-toggle');
-  const mobileMenu = document.getElementById('mobile-menu');
-
+  // hover (and whenever the mobile menu is open).
   let ticking = false;
   let isHovered = false;
 
@@ -208,13 +131,9 @@ const { hideAtTop = false } = Astro.props;
 
   function updateHeader() {
     if (!header) return;
-    // Either menu being open keeps the header on screen, so an open dropdown
-    // can never be stranded off the top edge.
-    const menuOpen =
-      (!!mobileMenu && !mobileMenu.classList.contains('hidden')) ||
-      (!!accountMenu && !accountMenu.classList.contains('hidden'));
+    const menuOpen = !!mobileMenu && !mobileMenu.classList.contains('hidden');
     // Off the home page the header never hides; on / it stays hidden until
-    // the visitor scrolls, hovers, or opens a menu.
+    // the visitor scrolls, hovers, or opens the menu.
     const show = !hideAtTop || isHovered || window.scrollY > 0 || menuOpen;
     header.classList.toggle('visible', show);
     ticking = false;
@@ -243,6 +162,15 @@ const { hideAtTop = false } = Astro.props;
       menuToggle.setAttribute('aria-expanded', 'true');
     }
     updateHeader();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+      mobileMenu.classList.add('hidden');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+      updateHeader();
+    }
   });
 
   mobileMenu?.querySelectorAll('a').forEach((link) => {
